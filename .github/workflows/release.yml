@@ -55,14 +55,20 @@ jobs:
       - name: Build
         run: PYTHON=python3 sh build.sh
 
-      # The files are at the top of the zip, to be extracted into the game's folder.
+      # The first zip is for the game's folder, so its files are at the top. The
+      # second is for the folder of rust-dos.
       - name: Pack
         run: |
           cp LICENSE dist/LICENSE.TXT
           cd dist
           zip ../metalizer-english-patch.zip METALENG.EXE METALENG.DAT LICENSE.TXT
+          cd ..
+          cp -r rust-dos package
+          cp -r dist package/patch
+          cd package
+          zip -r ../metalizer-english-rust-dos.zip .
 
       - name: Publish
         run: |
-          gh release create "v$VERSION" metalizer-english-patch.zip \
+          gh release create "v$VERSION" metalizer-english-patch.zip metalizer-english-rust-dos.zip \
             --target "$GITHUB_SHA" --title "Metalizer English patch $VERSION" --generate-notes

@@ -13,6 +13,9 @@ copy of the game." It builds the patch and tries it on a copy of the game's arch
 in [docs/development.md](docs/development.md#checking-the-patch). If there is no copy of the game on the
 machine, say so instead of skipping the check silently.
 
+After a change to the pilots, the interface texts, `src/metaleng.c` or `rust-dos/rust-dos.conf`, also run
+`python tools/check_game.py path/to/METALIZE path/to/CD1.cue` and look at the pictures that it saves.
+
 ## Where validation belongs
 
 - `METALENG.EXE` reads what it needs from the player's game, and validates the game, when the player

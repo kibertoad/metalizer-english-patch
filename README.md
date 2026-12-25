@@ -2,8 +2,7 @@
 
 Play Metalizer (Greenwood Entertainment, 1998), a German strategy game for DOS, in English.
 
-**[Download the patch](https://github.com/kibertoad/metalizer-english-patch/releases/latest)**
-(`metalizer-english-patch.zip`)
+**[Download from the latest release](https://github.com/kibertoad/metalizer-english-patch/releases/latest)**
 
 | Part of the game | With the patch |
 |---|---|
@@ -14,19 +13,41 @@ Play Metalizer (Greenwood Entertainment, 1998), a German strategy game for DOS, 
 
 ## What you need
 
-- Your own copy of the game: the German release on two CDs, or the "2 in 1 Pack: Metalizer and
-  Echelon". The patch doesn't include the game.
-- DOS or a DOS emulator, such as DOSBox or [rust-dos](https://github.com/dividebysandwich/rust-dos).
-  The patch is a DOS program, so double-clicking it in today's Windows doesn't work.
+- Your own copy of the game as CD images: the German release on two CDs, or the "2 in 1 Pack:
+  Metalizer and Echelon". The patch doesn't include the game.
+- [rust-dos](https://github.com/dividebysandwich/rust-dos), a DOS emulator that can install the game,
+  patch it and start it by itself. Until its version 1.11.1 is out, use this
+  [development build for Windows](https://pub-8865f6cbd6b9447bad92e25c574ee851.r2.dev/rust-dos-dev-build-2026-12-25-173108Z.zip).
+  Version 1.11.0 and older can't run the patch by themselves.
 
-## Install the patch
+## Play with rust-dos (recommended)
 
-1. Install the game, if you haven't yet. Any of the installer's three sizes will do.
-2. Download `metalizer-english-patch.zip` and extract it into the game's folder, the one with
-   `BATTLE.EXE` in it.
-3. Start your DOS emulator and go to its DOS prompt.
-4. Type these lines, pressing Enter after each. If you installed the game somewhere else, use that
-   folder in place of `\METALIZE`.
+1. Extract the rust-dos zip into a new folder.
+2. Download `metalizer-english-rust-dos.zip` from the
+   [latest release](https://github.com/kibertoad/metalizer-english-patch/releases/latest) and extract it
+   into the same folder. It has the patch and a ready-made
+   [configuration](rust-dos/rust-dos.conf), so there is nothing to set up.
+3. Copy your CD image into the folder `disc`: the `.cue` file and its `.bin`, or those of both CDs. For
+   other images, see [here](docs/rust-dos.md#cd-images).
+4. Start `rust-dos.exe`. The game's installer starts by itself. It is in German, and
+   [these are the buttons to press](docs/rust-dos.md#the-games-installer).
+
+When the installer ends, the patch runs and the game starts in English. From then on, `rust-dos.exe`
+starts the game right away.
+
+Have you installed the game already? Copy its `METALIZE` folder into the folder `game` before step 4,
+and the installer is skipped.
+
+## Other DOS emulators
+
+If you can't use rust-dos, the patch also runs in DOS or another emulator, such as DOSBox:
+
+1. Install the game there.
+2. Extract `metalizer-english-patch.zip` from the
+   [latest release](https://github.com/kibertoad/metalizer-english-patch/releases/latest) into the
+   game's folder, the one with `BATTLE.EXE` in it.
+3. At the emulator's DOS prompt, type these lines, with your folder in place of `\METALIZE` if it is
+   another one:
 
    ```
    C:
@@ -34,24 +55,25 @@ Play Metalizer (Greenwood Entertainment, 1998), a German strategy game for DOS, 
    METALENG
    ```
 
-5. Wait for `Done: the game is English now.` Then start the game as you always do.
+4. Wait for `Done: the game is English now.` Then start the game as you always do.
 
-You do this once. The patch adds one file, `ENGLISH.VDF`, and leaves the game's own files as they are.
-
-With rust-dos you can also have the patch
-[installed automatically](docs/rust-dos.md) before the game's first start.
+`METALENG.EXE` is a DOS program, so double-clicking it in today's Windows doesn't work.
 
 ## Update the patch
 
-Extract the new zip over the old files and run `METALENG` again.
+- With rust-dos: extract the new `metalizer-english-rust-dos.zip` over the old files, delete
+  `game\METALIZE\RDPATCH.TXT`, and start rust-dos. If you changed `rust-dos.conf`, keep your own.
+- With another emulator: extract the new zip over the old files and run `METALENG` again.
 
 ## Go back to German
 
-Delete `ENGLISH.VDF` from the game's folder, or type `METALENG /U` there.
+Delete `ENGLISH.VDF` from the game's folder. The patch only adds this file, and leaves the game's own
+files as they are.
 
 ## If something goes wrong
 
-If the patch stops with an error, the game stays as it was.
+If the patch stops with an error, the game stays as it was. For rust-dos and the game's sound, see
+[more here](docs/rust-dos.md#if-something-goes-wrong).
 
 | Message | What to do |
 |---|---|
@@ -66,7 +88,7 @@ Found a mistake in the English texts?
 
 ## More
 
-- [Automatic installation with rust-dos](docs/rust-dos.md)
+- [More about playing with rust-dos](docs/rust-dos.md)
 - [Changing the texts, building and releasing](docs/development.md)
 - [How the patch works](docs/internals.md)
 

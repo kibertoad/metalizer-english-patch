@@ -21,6 +21,8 @@ game: `METALENG.EXE` reads what it needs from the player's installation when it 
 - `tools/build.py` packs the texts into `METALENG.DAT`.
 - `src/metaleng.c` is the DOS program.
 - `tools/check.py` checks the patch against a copy of the game (see below).
+- `tools/check_game.py` starts the patched game, for a look at it (see below).
+- `rust-dos` has the configuration and the folders for players who use rust-dos.
 - `tools/vdf.py` and `tools/lz.py` describe the game's archives and its text compression.
 
 ## Checking the patch
@@ -46,7 +48,22 @@ rust-dos or Open Watcom is missing, and says which. Otherwise it builds the patc
 - `/U` takes the patch away
 - the game is refused if a text table, the pilot file or a menu picture is damaged
 
-Never commit files of the game itself.
+### In the game
+
+`tools/check_game.py` puts a copy of the game together with `dist` and `rust-dos/rust-dos.conf`, as the
+release does. It starts that in rust-dos, and saves pictures of the main menu, the city and a pilot's
+biography to `build/screens`:
+
+```sh
+python tools/check_game.py path/to/METALIZE path/to/CD1.cue
+```
+
+It takes about a minute, and needs a rust-dos newer than 1.11.0. `METALIZER_CD` can name the CD image
+instead. The script fails if the game doesn't start or stays on one screen. Look at the pictures to see
+whether the screens and texts are right. Run it when you change the pilots, the interface texts,
+`src/metaleng.c` or `rust-dos/rust-dos.conf`.
+
+Never commit files of the game itself, or pictures of it from this check.
 
 ## Releasing
 
@@ -58,4 +75,5 @@ gh workflow run release.yml -f version=1.0.0
 ```
 
 It builds the patch from the chosen branch, tags that commit `v1.0.0`, and publishes a release with
-`metalizer-english-patch.zip`. It refuses a version whose tag exists.
+`metalizer-english-patch.zip` (the patch) and `metalizer-english-rust-dos.zip` (the patch with the folder
+`rust-dos`). It refuses a version whose tag exists.
