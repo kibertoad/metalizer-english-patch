@@ -1,6 +1,7 @@
 # The game's installer: SECTION|KEY|TEXT, for lines of INSTALL.CFG on the disc.
 # The installer always takes the German lines, whose keys start with D_, so the
 # English texts go there. After "@" is the place on the screen: across, down.
+# "~" is a space at the end of a text.
 MENU1|D_Tbar|Select a drive:@400,90
 MENU1|D_Scan|Checking the drives...@340,200
 MENU1|D_disable|not available

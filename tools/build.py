@@ -94,8 +94,8 @@ def installer():
         elif line and not line.startswith("#"):
             section, key, text = line.split("|", 2)
             assert key.startswith("D_") and max(len(section), len(key)) < 32 and len(text) < 128, line
-            # The installer reads this character as a space at the end of a text.
-            texts.append((section, key, text.encode("ascii").replace(b"~", b"\xb3")))
+            # INSTALL.CFG uses this character for a space at the end of a text.
+            texts.append((section, key, text.encode("ascii").replace(b"~", b"\xfc")))
     files = {
         "D_MIT08.PUT": button("BACK"),
         "D_MIT14.PUT": button("QUIT"),

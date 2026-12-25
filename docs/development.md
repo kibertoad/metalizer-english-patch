@@ -51,6 +51,12 @@ rust-dos or Open Watcom is missing, and says which. Otherwise it builds the patc
 - `METALENG.EXE` patches a copy of the game's archives, and writes the archive that the script expects
 - `/U` takes the patch away
 - the game is refused if a text table, the pilot file or a menu picture is damaged
+- `/I` makes the expected copy of the installer, and refuses damaged files and a folder that is there
+  already
+- `/C` deletes that copy, and only a folder that `/I` made
+
+The last two need the installer's files as they are on the CD. An installation that was made in English has
+changed ones, so the script says that it skips these checks. Use one that was made with the German installer.
 
 ### In the game
 

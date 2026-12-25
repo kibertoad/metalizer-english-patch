@@ -647,6 +647,8 @@ static void prepare(FILE *dat, const char *from, const char *to, u32 pictures, u
     installer_files(dat, to);
 }
 
+/* Deletes a folder's files, and MARK only after all others: without it, clean()
+ * and prepare() would refuse what is left. */
 static void delete_files(const char *folder)
 {
     static char path[160];
@@ -654,8 +656,9 @@ static void delete_files(const char *folder)
     sprintf(path, "%s*.*", folder);
     while (!_dos_findfirst(path, _A_NORMAL | _A_RDONLY | _A_ARCH, &found)) {
         char name[160];
-        sprintf(name, "%s%s", folder, found.name);
-        if (remove(name)) return;
+        int last = !strcmp(found.name, MARK) && _dos_findnext(&found);
+        sprintf(name, "%s%s", folder, last ? MARK : found.name);
+        if (remove(name) || last) return;
     }
 }
 

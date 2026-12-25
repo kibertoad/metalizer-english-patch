@@ -9,7 +9,8 @@ RUST_DOS names the rust-dos program to use, if it isn't on PATH.
 It builds the patch as build.sh does, runs METALENG.EXE in rust-dos on a copy
 of the game's archives, and compares the ENGLISH.VDF with one made here in
 Python. Then it takes the patch away again, and damages each part of the game
-that METALENG.EXE has to check, which it must refuse.
+that METALENG.EXE has to check, which it must refuse. The same goes for the
+copy of the installer that /I makes and /C deletes.
 """
 import os
 import re
@@ -22,12 +23,13 @@ from pathlib import Path
 
 import lz
 import vdf
-from build import ENTRIES, LABELS, MAX_PILOT, NEEDED, PREFIX, ROOT, briefings, interface, pilots
+from build import ENTRIES, LABELS, MAX_PILOT, NEEDED, PREFIX, ROOT, briefings, installer, interface, pilots
 
 ENGLISH = 1022  # the English table matches the German one up to here
 INDEX = 64002  # where the table's offsets start
 MENU = ("CAMP", "LOAD", "MPG", "QUIT", "SOUND", "SPG")
 ARCHIVES = ("METAL.VDF", "METAL1.VDF")
+SETUP_FILES = ("INSTALL.EXE", "INSTALL.CFG", "D_INST.VDF")
 RUST_DOS = os.environ.get("RUST_DOS") or "rust-dos"
 # All that METALENG.EXE reads from the game, and checks before it writes anything.
 CHECKED = (
@@ -119,12 +121,40 @@ def expected(folder):
     return vdf.write(files)
 
 
-def patch(folder, *args):
-    """Runs METALENG.EXE on folder/METALIZE: its exit code and what it says."""
-    command = [RUST_DOS, "run", "-d", str(folder)]
-    command += ["C:\\METALIZE\\METALENG.EXE", "C:\\METALIZE", *args]
+def expected_setup(source):
+    """The INSTALL.CFG that /I makes, and the files of its D_INST.VDF."""
+    files, texts = installer()
+    texts = {(section, key): text for section, key, text in texts}
+    lines, section = [], ""
+    for line in (source / "INSTALL.CFG").read_bytes().splitlines():
+        line = turned(line)
+        key = line.split(b"=")[0].decode("cp437")
+        if line.startswith(b"["):
+            section = line[1:].split(b"]")[0].decode("cp437")
+        elif (section, key) in texts:
+            line = key.encode() + b"=" + texts.pop((section, key))
+        lines.append(turned(line) + b"\r\n")
+    assert not texts, ("not in INSTALL.CFG", sorted(texts))
+    archive = vdf.read(source / "D_INST.VDF")
+    folder, = {folder for folder, _ in archive}
+    assert all((folder, name) in archive for name in files)
+    return b"".join(lines), archive | {(folder, name): data for name, data in files.items()}
+
+
+def turned(line):
+    """A line of INSTALL.CFG, whose bytes have their highest bit turned round."""
+    return bytes(x ^ 0x80 for x in line)
+
+
+def metaleng(folder, *args):
+    """Runs folder/METALIZE/METALENG.EXE: its exit code and what it says."""
+    command = [RUST_DOS, "run", "-d", str(folder), "C:\\METALIZE\\METALENG.EXE", *args]
     done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
     return done.returncode, (done.stdout + done.stderr).decode("cp437")
+
+
+def patch(folder, *args):
+    return metaleng(folder, "C:\\METALIZE", *args)
 
 
 def check(ok, what, said=""):
@@ -157,6 +187,54 @@ def game_folder():
     if not shutil.which("sh"):
         sys.exit("FAILED: can't find sh, which runs build.sh. Put it on PATH (Git for Windows has one).")
     return source
+
+
+def check_installer(source, folder):
+    """/I and /C, with a small stand-in for the CD."""
+    if any(not (source / name).is_file() for name in SETUP_FILES):
+        print(f"skipped: /I and /C, because {source} lacks one of {', '.join(SETUP_FILES)}")
+        return
+    if b"Extended installation" in turned((source / "INSTALL.CFG").read_bytes()):
+        print(f"skipped: /I and /C, because {source} was installed in English, which changed the installer's files")
+        return
+    disc, copy = Path(folder) / "CD", Path(folder) / "METSETUP"
+    (disc / "UPDATE").mkdir(parents=True)
+    for name in SETUP_FILES:
+        shutil.copyfile(source / name, disc / name)
+    for name in "METAL1.VDF", "METALV1.VDF", "UPDATE/BATTLE.EXE":
+        (disc / name).write_bytes(name.encode() * 1000)
+    make, clean = ("C:\\CD", "C:\\METSETUP", "/I"), ("C:\\METSETUP", "/C")
+    config, archive = expected_setup(source)
+
+    code, said = metaleng(folder, *make)
+    check(code == 0, "/I copies the installer", said)
+    names = {x.relative_to(copy).as_posix() for x in copy.rglob("*") if x.is_file()}
+    wanted = {*SETUP_FILES, "METAL1.VDF", "UPDATE/BATTLE.EXE", "METALENG.TMP"}
+    check(names == wanted, "the copy has all files but the films", sorted(names ^ wanted))
+    check((copy / "INSTALL.CFG").read_bytes() == config, "its INSTALL.CFG is the expected one")
+    check(vdf.read(copy / "D_INST.VDF") == archive, "its D_INST.VDF has the expected files")
+    same = all((copy / x).read_bytes() == (disc / x).read_bytes() for x in ("INSTALL.EXE", "METAL1.VDF", "UPDATE/BATTLE.EXE"))
+    check(same, "its other files are unchanged")
+    code, said = metaleng(folder, *clean)
+    check(code == 0 and not copy.exists(), "/C deletes the copy", said)
+
+    for name in "INSTALL.CFG", "D_INST.VDF":
+        whole = (disc / name).read_bytes()
+        damaged = bytearray(whole)
+        damaged[len(whole) // 2] ^= 1
+        (disc / name).write_bytes(damaged)
+        code, said = metaleng(folder, *make)
+        check(code == 1 and f"another version of the game: {name}" in said, f"{name} with damage is refused", said)
+        code, said = metaleng(folder, *clean)
+        check(code == 0 and not copy.exists(), "/C deletes the unfinished copy", said)
+        (disc / name).write_bytes(whole)
+
+    copy.mkdir()
+    (copy / "OWN.TXT").write_bytes(b"")
+    for args in make, clean:
+        code, said = metaleng(folder, *args)
+        kept = [x.name for x in copy.iterdir()] == ["OWN.TXT"]
+        check(code == 1 and kept, f"{args[-1]} refuses a folder that /I didn't make", said)
 
 
 def main():
@@ -195,6 +273,7 @@ def main():
                 refused = refused and sorted(x.name for x in game.iterdir()) == before
                 check(refused, f"{entry[1]} with damage {where} is refused", said)
             (game / archive).write_bytes(whole)
+        check_installer(source, folder)
     print("The patch works on this copy of the game.")
 
 

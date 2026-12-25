@@ -41,13 +41,14 @@ with the mouse.
 4. Click `C:` and press Enter to accept `C:\METALIZE`. The patch looks for the game there.
 5. README: click `QUIT`. The patch runs and the game starts.
 
-The copy takes about 120 MB in `game\METSETUP`, and is deleted when the installer ends.
+The copy takes about 120 MB in `game\METSETUP`, and is deleted when the installer ends. If you close rust-dos
+before that, delete the folder yourself.
 
 ## If something goes wrong
 
 | Problem | What to do |
 |---|---|
-| No installer starts, and you see only the DOS prompt | rust-dos found no CD image. The folder `disc` has no `.cue` file. Copy the image there, or change the `D=` line ([above](#cd-images)) |
+| `Drive D: has no CD with the installer of Metalizer.` | rust-dos found no CD image, or not the first CD. If the folder `disc` has no `.cue` file, copy the image there, or change the `D=` line ([above](#cd-images)) |
 | The game has no sound, or stops with `Sound Error 21` | The sound isn't set up. In the game's main menu click `SOUNDSETUP`, or run `SNDSETUP` in `C:\METALIZE`, and do steps 1 and 2 above |
 | `The installer runs in German instead.` | The line above it says why the English one couldn't be made. The German one installs the same game: its `VERLASSEN` is QUIT, and `Erweiterte Installation` the largest size |
 | The game is still German | The patch stopped with an error. Type `E:\METALENG C:\METALIZE` at the DOS prompt to see it, and look it up in the [README](../README.md#if-something-goes-wrong) |
