@@ -8,10 +8,9 @@ DATE = (1998 - 1980) << 25 | 12 << 21 | 24 << 16
 TITLE = b"Metalizer English patch\r\n"
 
 
-def read(path):
-    """{(folder, name): bytes}"""
-    data = Path(path).read_bytes()
-    assert data[0x100:0x110] == b"PSVDSC_V1.10\r\n\r\n", path
+def places(data):
+    """{(folder, name): (offset, size)}"""
+    assert data[0x100:0x110] == b"PSVDSC_V1.10\r\n\r\n", "not an archive of Metalizer"
     root = struct.unpack_from("<I", data, 0x11E)[0]
     out = {}
 
@@ -22,13 +21,19 @@ def read(path):
             if size & FOLDER:
                 walk(at, name)
             else:
-                out[folder, name] = data[at : at + (size & 0x3FFFFFFF)]
+                out[folder, name] = at, size & 0x3FFFFFFF
             if size & LAST:
                 return
             entry += 1
 
     walk(0, "")
     return out
+
+
+def read(path):
+    """{(folder, name): bytes}"""
+    data = Path(path).read_bytes()
+    return {key: data[at : at + size] for key, (at, size) in places(data).items()}
 
 
 def write(files):

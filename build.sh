@@ -1,11 +1,12 @@
 #!/bin/sh
-# Builds dist/ : sh build.sh GAME_FOLDER
+# Builds dist/ : sh build.sh
 # WATCOM names an Open Watcom 2 folder whose binnt64 or binl64 is on PATH.
+# PYTHON names the Python 3 to use.
 set -e
-game=$(cd "${1:?usage: sh build.sh GAME_FOLDER}" && pwd)
+export INCLUDE="${WATCOM:?name the Open Watcom 2 folder in WATCOM}/h"
 cd "$(dirname "$0")"
 mkdir -p build dist
-python tools/build.py "$game" --vdf build/ENGLISH.VDF
+"${PYTHON:-python}" tools/build.py
 cd build
 wcl -q -bt=dos -ml -ox -wx -we -k8192 -fe=METALENG.EXE ../src/metaleng.c
 cp METALENG.EXE ../dist/

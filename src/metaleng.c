@@ -7,7 +7,9 @@
  * with the newest date. So the patch only adds an archive, and the game's own
  * files stay as they are. Most of what goes into it is on the game's disc: an
  * unfinished English version in METAL1.VDF. METALENG.DAT, beside this program,
- * has the texts that were missing or are better now.
+ * has the texts that were missing or are better now. What those need of the
+ * game (indents, the numbers beside the weapons' labels, the pilots' callsigns,
+ * ages and kills) is read from the installed game too.
  *
  * 16-bit DOS, large model, Open Watcom. See tools/build.py for METALENG.DAT.
  */
@@ -32,6 +34,7 @@ typedef unsigned long u32;
 #define TEXTS 64002U  /* bytes of text in a table, before its offsets */
 #define OFFSETS 2019
 #define PILOTS 50
+#define BIOGRAPHY 2000 /* a pilot's compressed biography is shorter */
 
 typedef struct {
     u32 at, size;
@@ -42,8 +45,29 @@ typedef struct {
     u32 at, size;
 } File;
 
-static const char *const menu[] = {"CAMP", "LOAD", "MPG", "QUIT", "SOUND", "SPG"};
-#define MENUS 6
+/* Everything that is read from the game's files, with its CRC-32 without the
+ * last `cut` bytes. The last 4 bytes of the pilots are the file's own checksum,
+ * which makes the CRC-32 of every whole pilot file the same. So that file is
+ * checked without them first, and then with them. */
+static const struct {
+    const char *folder, *name;
+    u32 crc;
+    u8 cut;
+} known[] = {
+    {"DAT", "TEXT_D.DAT", 0xE2AAF45BUL, 0}, /* in METAL.VDF, the others in METAL1.VDF */
+    {"DAT", "TEXT_E.DAT", 0x8D96F099UL, 0},
+    {"WARRIOR", "E_PILOT.MPS", 0xFCD4CBCCUL, 4},
+    {"WARRIOR", "E_PILOT.MPS", 0xFFFFFFFFUL, 0},
+    {"ICONS", "E_CAMP.PUT", 0xE2B96920UL, 0},
+    {"ICONS", "E_LOAD.PUT", 0x647DC148UL, 0},
+    {"ICONS", "E_MPG.PUT", 0xFA4A284EUL, 0},
+    {"ICONS", "E_QUIT.PUT", 0x6788B458UL, 0},
+    {"ICONS", "E_SOUND.PUT", 0x94DC9E8DUL, 0},
+    {"ICONS", "E_SPG.PUT", 0x0CAD60CAUL, 0},
+};
+#define KNOWN (sizeof known / sizeof *known)
+enum { GERMAN, ENGLISH_TEXTS, PILOT_FILE, MENU = 4 };
+#define MENUS (KNOWN - MENU)
 
 static File files[64];
 static int count;
@@ -169,23 +193,38 @@ static void end(void)
     files[count - 1].size = ftell(out) - files[count - 1].at;
 }
 
+static u8 *table(FILE *f, Part part, u16 *offsets)
+{
+    u8 *text = _fmalloc(TEXTS);
+    if (!text) fail("not enough memory:", "400 KB must be free");
+    go(f, part.at);
+    get(f, text, TEXTS);
+    get(f, offsets, OFFSETS * sizeof *offsets);
+    return text;
+}
+
+#define LABELS 8
+
 /* The text table: the disc's English one with the entries of METALENG.DAT.
  * The last ones, which only the update has, are all in METALENG.DAT. */
 static void text_table(FILE *dat, FILE *base, FILE *update, Part english, Part german)
 {
-    u8 *old = _fmalloc(TEXTS), *text = _fmalloc(TEXTS);
-    static u16 from[OFFSETS], to[OFFSETS];
-    u16 left, next = 0xFFFF, i, at = 0, size;
-    u8 length;
+    static u16 from[OFFSETS], old[OFFSETS], to[OFFSETS];
+    static char label[LABELS][32], translation[LABELS][32];
     static u8 line[256];
+    u8 *en = table(base, english, from), *de = table(update, german, old);
+    u8 *text = _fmalloc(TEXTS), *was;
+    u16 left, next = 0xFFFF, i, at = 0, size, k;
+    u8 length, labels;
 
-    if (!old || !text) fail("not enough memory:", "400 KB must be free");
-    go(base, english.at);
-    get(base, old, TEXTS);
-    get(base, from, sizeof from);
-    go(update, german.at + TEXTS);
-    get(update, to, sizeof to);
+    if (!text) fail("not enough memory:", "400 KB must be free");
     _fmemset(text, 0, TEXTS);
+    get(dat, &labels, 1);
+    if (labels > LABELS) fail("METALENG.DAT", "is damaged");
+    for (k = 0; k < labels; k++) {
+        get(dat, label[k], 32);
+        get(dat, translation[k], 32);
+    }
 
     get(dat, &left, 2);
     for (i = 0; i < ENTRIES; i++) {
@@ -196,10 +235,24 @@ static void text_table(FILE *dat, FILE *base, FILE *update, Part english, Part g
             left--;
         }
         to[i] = at;
+        was = de + old[i];
+        size = old[i + 1] - old[i];
+        /* A weapon's data: a label, then a tab position and a number. */
+        for (k = 0; k < labels; k++) {
+            u16 n = strlen(label[k]);
+            if (size > n && !_fmemcmp(was, label[k], n) && was[n] == 3) break;
+        }
         if (i == next) {
+            /* The text gets the indent of the German one. */
+            for (k = 0; k < size && was[k] == ' '; k++) text[at++] = ' ';
             _fmemcpy(text + at, line, length);
             at += length;
             next = 0xFFFF;
+        } else if (k < labels) {
+            u16 n = strlen(label[k]), m = strlen(translation[k]);
+            _fmemcpy(text + at, translation[k], m);
+            _fmemcpy(text + at + m, was + n, size - n);
+            at += m + size - n;
         } else if (i == PREFIX) {
             /* The voices and films exist in German only. With "D_" the game
              * finds them, and the English files under the German names. */
@@ -207,23 +260,16 @@ static void text_table(FILE *dat, FILE *base, FILE *update, Part english, Part g
             at += 2;
         } else if (i < ENGLISH) {
             size = from[i + 1] - from[i];
-            _fmemcpy(text + at, old + from[i], size);
+            _fmemcpy(text + at, en + from[i], size);
             at += size;
         } else {
             /* A German entry that the English table lacks: only unused ones
              * are left here, the first of them a line of digits. */
-            static u16 g[2];
-            go(update, german.at + TEXTS + 2UL * i);
-            get(update, g, 4);
-            size = g[1] - g[0];
-            if (size) {
-                go(update, german.at + g[0]);
-                get(update, buffer, size);
-                _fmemcpy(text + at, buffer, size);
-                at += size;
-            }
+            _fmemcpy(text + at, was, size);
+            at += size;
         }
     }
+    _fmemcpy(to + ENTRIES, old + ENTRIES, (OFFSETS - ENTRIES) * sizeof *to);
     to[ENTRIES] = at;
     /* 16 empty lines of 80 characters after the texts, which the game fills. */
     for (i = 0; i < 16; i++) to[1999 + i] = at + 80 * i;
@@ -232,32 +278,116 @@ static void text_table(FILE *dat, FILE *base, FILE *update, Part english, Part g
     put(text, TEXTS);
     put(to, sizeof to);
     end();
-    _ffree(old);
+    _ffree(en);
+    _ffree(de);
     _ffree(text);
+}
+
+/* Expands the start of a compressed text, up to `room` bytes. tools/lz.py
+ * describes the compression. Returns the size, or 0 if it isn't such a text. */
+static u16 expand(const u8 *from, u16 left, u8 *to, u16 room)
+{
+    u16 at = 0, token, n, back;
+    u8 flags = 0, bit = 0;
+#define NEXT (left ? (left--, *from++) : (bad = 1, 0))
+    int bad = 0;
+    while (at < room) {
+        if (!bit) {
+            flags = NEXT;
+            bit = 0x80;
+        }
+        if (!(flags & bit)) {
+            to[at++] = NEXT;
+        } else {
+            token = NEXT;
+            token |= (u16)NEXT << 8;
+            if (!token) break;
+            back = token >> 4;
+            n = token & 15;
+            if (!n) {
+                for (n = back + 16; n && at < room && !bad; n--) to[at++] = NEXT;
+            } else {
+                n = n == 1 ? NEXT + 16 : n + 1;
+                if (back >= at) return 0;
+                for (; n && at < room; n--, at++) to[at] = to[at - back - 1];
+            }
+        }
+        if (bad) return 0;
+        bit >>= 1;
+    }
+#undef NEXT
+    return at;
+}
+
+/* The start of a biography, which stays as it is: the lines with the callsign,
+ * age and kills, and the empty ones after them. */
+static u16 head_size(const u8 *text, u16 size)
+{
+    u16 i, lines = 0;
+    if (size < 10 || memcmp(text, "\5Callsign:", 10)) return 0;
+    for (i = 0; i + 1 < size; i++) {
+        if (text[i] != '\r' || text[i + 1] != '\n') continue;
+        if (++lines < 3) continue;
+        while (i + 1 < size && text[i] == '\r' && text[i + 1] == '\n') i += 2;
+        return i;
+    }
+    return 0;
+}
+
+/* Finds the biography in a pilot's entry, which ends with it: its size, and
+ * that many bytes. Returns its place in the entry, and the head of its text. */
+static u32 biography(FILE *base, u32 at, u32 size, u8 *head, u16 *length)
+{
+    static u8 text[256];
+    u16 n = size > BIOGRAPHY ? BIOGRAPHY : (u16)size, i;
+    go(base, at + size - n);
+    get(base, buffer, n);
+    for (i = 0; i + 20 < n; i++) {
+        if (*(u16 *)(buffer + i) != n - i - 2) continue;
+        *length = head_size(text, expand(buffer + i + 2, n - i - 2, text, sizeof text));
+        if (*length < 23) continue;
+        memcpy(head, text, *length);
+        return size - n + i;
+    }
+    fail("a pilot has no biography:", "are the game's files damaged?");
+    return 0;
 }
 
 /* The pilots: the pictures and skills of the disc's file, new biographies. */
 static void pilots(FILE *dat, FILE *base, Part mps)
 {
-    static u32 from[PILOTS], to[PILOTS];
+    static u32 from[PILOTS + 1], to[PILOTS];
+    static u8 head[256];
     u32 start, before, total;
-    u16 n, i, size;
+    u16 n, i, size, length, token;
+    u8 flags = 0x80;
 
     begin("WARRIOR", "D_PILOT.MPS");
     start = ftell(out);
     copy(base, mps.at, 0x10A + sizeof to);
     go(base, mps.at + 0x10A);
-    get(base, from, sizeof from);
+    get(base, from, sizeof to);
+    go(base, mps.at + 0x104);
+    get(base, &from[PILOTS], 4);
     get(dat, &n, 2);
     if (n != PILOTS) fail("METALENG.DAT", "is damaged");
     for (i = 0; i < PILOTS; i++) {
         to[i] = ftell(out) - start;
-        get(dat, &before, 4);
-        get(dat, &size, 2);
+        before = biography(base, mps.at + from[i], from[i + 1] - from[i], head, &length);
         copy(base, mps.at + from[i], before);
+        /* The head as the first 8 items of the compressed text: a run of all
+         * but 7 bytes, and these. What follows starts with its own flags. */
+        get(dat, &n, 2);
+        size = 3 + length + n;
+        token = (length - 7 - 16) << 4;
+        /* A token of 0 would be the end of the text. */
+        if (!token || n > sizeof buffer) fail("METALENG.DAT", "is damaged");
         put(&size, 2);
-        get(dat, buffer, size);
-        put(buffer, size);
+        put(&flags, 1);
+        put(&token, 2);
+        put(head, length);
+        get(dat, buffer, n);
+        put(buffer, n);
     }
     total = ftell(out) - start;
     copy(base, mps.at + mps.size - 4, 4);
@@ -320,8 +450,9 @@ int main(int argc, char **argv)
 {
     static char folder[130], path[160], magic[10];
     FILE *dat, *base, *update;
-    Part german, english, mps, part;
-    u32 want[3], c, sum;
+    static Part parts[KNOWN];
+    Part part;
+    u32 c, sum;
     u16 missions, size;
     int i, k, had, undo = 0;
     char name[13], *slash;
@@ -360,55 +491,43 @@ int main(int argc, char **argv)
     dat = fopen(path, "rb");
     if (!dat) fail("can't open", path);
     get(dat, magic, 10);
-    if (memcmp(magic, "METALENG2", 10)) fail("isn't the right file:", path);
+    if (memcmp(magic, "METALENG3", 10)) fail("isn't the right file:", path);
     get(dat, &sum, 4);
     part.at = 14;
     part.size = filelength(fileno(dat)) - 14;
     if (crc(dat, part) != sum) fail(path, "is damaged");
     go(dat, 14);
-    get(dat, want, sizeof want);
+    get(dat, &missions, 2);
+    if (missions > 50) fail("METALENG.DAT", "is damaged");
 
     update = archive(folder, "METAL.VDF");
     base = archive(folder, "METAL1.VDF");
-    german = find(update, "DAT", "TEXT_D.DAT");
-    english = find(base, "DAT", "TEXT_E.DAT");
-    mps = find(base, "WARRIOR", "E_PILOT.MPS");
     puts("Checking the game's files...");
-    if (crc(update, german) != want[0] || crc(base, english) != want[1] || crc(base, mps) != want[2])
-        fail("this is another version of the game,", "which the patch doesn't know.");
+    for (i = 0; i < KNOWN; i++) {
+        FILE *from = i == GERMAN ? update : base;
+        part = parts[i] = find(from, known[i].folder, known[i].name);
+        part.size -= known[i].cut;
+        if (crc(from, part) != known[i].crc)
+            fail("damaged, or from another version of the game:", known[i].name);
+    }
 
     out = fopen(new_path, "w+b");
     if (!out) fail("can't write", new_path);
     puts("Writing ENGLISH.VDF...");
     /* Room for the directory, whose size depends on the number of files. */
-    {
-        u32 here = ftell(dat);
-        u16 n, id;
-        u8 length;
-        get(dat, &n, 2);
-        while (n--) {
-            get(dat, &id, 2);
-            get(dat, &length, 1);
-            get(dat, buffer, length);
-        }
-        get(dat, &missions, 2);
-        go(dat, here);
-    }
-    if (missions > 50) fail("METALENG.DAT", "is damaged");
     memset(buffer, 0, sizeof buffer);
     put(buffer, 0x122 + sizeof(Entry) * (4 + 1 + MENUS + missions + 1));
 
+    go(dat, 16);
     /* The folders and the files in each stand in the order of their names. */
-    text_table(dat, base, update, english, german);
-    for (i = 0; i < MENUS; i++) {
-        sprintf(name, "E_%s.PUT", menu[i]);
-        part = find(base, "ICONS", name);
+    text_table(dat, base, update, parts[ENGLISH_TEXTS], parts[GERMAN]);
+    for (i = MENU; i < KNOWN; i++) {
+        strcpy(name, known[i].name);
         name[0] = 'D';
         begin("ICONS", name);
-        copy(base, part.at, part.size);
+        copy(base, parts[i].at, parts[i].size);
         end();
     }
-    get(dat, &missions, 2);
     while (missions--) {
         get(dat, name, 12);
         name[12] = 0;
@@ -419,7 +538,7 @@ int main(int argc, char **argv)
         put(buffer, size);
         end();
     }
-    pilots(dat, base, mps);
+    pilots(dat, base, parts[PILOT_FILE]);
     directory(4);
     if (fclose(out)) {
         out = 0;
