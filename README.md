@@ -57,7 +57,8 @@ If the patch stops with an error, the game stays as it was.
 |---|---|
 | `can't open METAL.VDF` | You aren't in the game's folder. Go there with `CD`, or name it: `METALENG C:\METALIZE` |
 | `can't open` a path that ends in `METALENG.DAT` | Extract all of the zip. `METALENG.DAT` must be beside `METALENG.EXE` |
-| `this is another version of the game` | The patch doesn't know your release. Please [open an issue](https://github.com/kibertoad/metalizer-english-patch/issues) and say which one you have |
+| `damaged, or from another version of the game` | Install the game again and retry. If the message stays, the patch doesn't know your release: please [open an issue](https://github.com/kibertoad/metalizer-english-patch/issues) with the message and the release you have |
+| `a file is too short`, `can't read a file`, `the game's archives lack` or `isn't an archive of Metalizer` | A file of the game is damaged. Install the game again and retry |
 | `can't write` | The game's folder is read-only, or the disk is full |
 
 Found a mistake in the English texts?

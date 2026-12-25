@@ -28,8 +28,14 @@ ENGLISH = 1022  # the English table matches the German one up to here
 INDEX = 64002  # where the table's offsets start
 MENU = ("CAMP", "LOAD", "MPG", "QUIT", "SOUND", "SPG")
 ARCHIVES = ("METAL.VDF", "METAL1.VDF")
-# The parts of the game that METALENG.EXE checks before it writes anything.
-CHECKED = (("METAL.VDF", "DAT", "TEXT_D.DAT"), ("METAL1.VDF", "DAT", "TEXT_E.DAT"), ("METAL1.VDF", "WARRIOR", "E_PILOT.MPS"))
+RUST_DOS = os.environ.get("RUST_DOS") or "rust-dos"
+# All that METALENG.EXE reads from the game, and checks before it writes anything.
+CHECKED = (
+    ("METAL.VDF", "DAT", "TEXT_D.DAT"),
+    ("METAL1.VDF", "DAT", "TEXT_E.DAT"),
+    ("METAL1.VDF", "WARRIOR", "E_PILOT.MPS"),
+    *(("METAL1.VDF", "ICONS", f"E_{name}.PUT") for name in MENU),
+)
 
 
 def table(data, count):
@@ -115,7 +121,7 @@ def expected(folder):
 
 def patch(folder, *args):
     """Runs METALENG.EXE on folder/METALIZE: its exit code and what it says."""
-    command = [os.environ.get("RUST_DOS", "rust-dos"), "run", "-d", str(folder)]
+    command = [RUST_DOS, "run", "-d", str(folder)]
     command += ["C:\\METALIZE\\METALENG.EXE", "C:\\METALIZE", *args]
     done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
     return done.returncode, (done.stdout + done.stderr).decode("cp437")
@@ -127,11 +133,34 @@ def check(ok, what, said=""):
     print(f"ok: {what}")
 
 
-def main():
-    source = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("METALIZER")
-    if len(sys.argv) > 2 or not source:
+def game_folder():
+    """The game's folder. Exits if that or a program for the check is missing."""
+    if len(sys.argv) > 2:
         sys.exit(__doc__)
+    how = "Give the folder of an installed Metalizer as the argument, or in METALIZER."
+    source = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("METALIZER")
+    if not source:
+        sys.exit(f"FAILED: no game to check the patch against. {how}")
     source = Path(source)
+    missing = [name for name in ARCHIVES if not (source / name).is_file()]
+    if missing:
+        sys.exit(f"FAILED: {source} has no {' and no '.join(missing)}. {how}")
+    if not shutil.which(RUST_DOS):
+        sys.exit(f"FAILED: can't find {RUST_DOS}. Put rust-dos on PATH, or name the program in RUST_DOS.")
+    watcom = os.environ.get("WATCOM")
+    if not watcom:
+        sys.exit("FAILED: WATCOM isn't set. Name the Open Watcom 2 folder in it.")
+    if not (Path(watcom) / "h" / "stdio.h").is_file():
+        sys.exit(f"FAILED: WATCOM names {watcom}, which has no h/stdio.h. Name the Open Watcom 2 folder in it.")
+    if not shutil.which("wcl"):
+        sys.exit("FAILED: can't find wcl. Put Open Watcom's binnt64 (Windows) or binl64 (Linux) on PATH.")
+    if not shutil.which("sh"):
+        sys.exit("FAILED: can't find sh, which runs build.sh. Put it on PATH (Git for Windows has one).")
+    return source
+
+
+def main():
+    source = game_folder()
     subprocess.run(["sh", "build.sh"], cwd=ROOT, check=True, env={**os.environ, "PYTHON": sys.executable})
     wanted = expected(source)
     check(True, "the texts fit the game")
@@ -156,13 +185,15 @@ def main():
 
         for archive, *entry in CHECKED:
             whole = (source / archive).read_bytes()
-            part = vdf.read(source / archive)[tuple(entry)]
-            damaged = bytearray(whole)
-            damaged[whole.index(part) + len(part) // 2] ^= 1
-            (game / archive).write_bytes(damaged)
-            code, said = patch(folder)
-            refused = code == 1 and "another version of the game" in said
-            check(refused and sorted(x.name for x in game.iterdir()) == before, f"a damaged {entry[1]} is refused", said)
+            at, size = vdf.places(whole)[tuple(entry)]
+            for place, where in (at + size // 2, "in the middle"), (at + size - 1, "at the end"):
+                damaged = bytearray(whole)
+                damaged[place] ^= 1
+                (game / archive).write_bytes(damaged)
+                code, said = patch(folder)
+                refused = code == 1 and f"another version of the game: {entry[1]}" in said
+                refused = refused and sorted(x.name for x in game.iterdir()) == before
+                check(refused, f"{entry[1]} with damage {where} is refused", said)
             (game / archive).write_bytes(whole)
     print("The patch works on this copy of the game.")
 

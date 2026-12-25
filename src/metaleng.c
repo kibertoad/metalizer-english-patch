@@ -36,11 +36,6 @@ typedef unsigned long u32;
 #define PILOTS 50
 #define BIOGRAPHY 2000 /* a pilot's compressed biography is shorter */
 
-/* CRC-32 of the German text table, the English one, and the pilots without the
- * file's last 4 bytes. These are its own checksum, which makes the CRC-32 of
- * every whole pilot file the same. */
-static const unsigned long known[3] = {0xE2AAF45BUL, 0x8D96F099UL, 0xFCD4CBCCUL};
-
 typedef struct {
     u32 at, size;
 } Part;
@@ -50,8 +45,29 @@ typedef struct {
     u32 at, size;
 } File;
 
-static const char *const menu[] = {"CAMP", "LOAD", "MPG", "QUIT", "SOUND", "SPG"};
-#define MENUS 6
+/* Everything that is read from the game's files, with its CRC-32 without the
+ * last `cut` bytes. The last 4 bytes of the pilots are the file's own checksum,
+ * which makes the CRC-32 of every whole pilot file the same. So that file is
+ * checked without them first, and then with them. */
+static const struct {
+    const char *folder, *name;
+    u32 crc;
+    u8 cut;
+} known[] = {
+    {"DAT", "TEXT_D.DAT", 0xE2AAF45BUL, 0}, /* in METAL.VDF, the others in METAL1.VDF */
+    {"DAT", "TEXT_E.DAT", 0x8D96F099UL, 0},
+    {"WARRIOR", "E_PILOT.MPS", 0xFCD4CBCCUL, 4},
+    {"WARRIOR", "E_PILOT.MPS", 0xFFFFFFFFUL, 0},
+    {"ICONS", "E_CAMP.PUT", 0xE2B96920UL, 0},
+    {"ICONS", "E_LOAD.PUT", 0x647DC148UL, 0},
+    {"ICONS", "E_MPG.PUT", 0xFA4A284EUL, 0},
+    {"ICONS", "E_QUIT.PUT", 0x6788B458UL, 0},
+    {"ICONS", "E_SOUND.PUT", 0x94DC9E8DUL, 0},
+    {"ICONS", "E_SPG.PUT", 0x0CAD60CAUL, 0},
+};
+#define KNOWN (sizeof known / sizeof *known)
+enum { GERMAN, ENGLISH_TEXTS, PILOT_FILE, MENU = 4 };
+#define MENUS (KNOWN - MENU)
 
 static File files[64];
 static int count;
@@ -434,7 +450,8 @@ int main(int argc, char **argv)
 {
     static char folder[130], path[160], magic[10];
     FILE *dat, *base, *update;
-    Part german, english, mps, part;
+    static Part parts[KNOWN];
+    Part part;
     u32 c, sum;
     u16 missions, size;
     int i, k, had, undo = 0;
@@ -485,14 +502,14 @@ int main(int argc, char **argv)
 
     update = archive(folder, "METAL.VDF");
     base = archive(folder, "METAL1.VDF");
-    german = find(update, "DAT", "TEXT_D.DAT");
-    english = find(base, "DAT", "TEXT_E.DAT");
-    mps = find(base, "WARRIOR", "E_PILOT.MPS");
     puts("Checking the game's files...");
-    part = mps;
-    part.size -= 4;
-    if (crc(update, german) != known[0] || crc(base, english) != known[1] || crc(base, part) != known[2])
-        fail("this is another version of the game,", "which the patch doesn't know.");
+    for (i = 0; i < KNOWN; i++) {
+        FILE *from = i == GERMAN ? update : base;
+        part = parts[i] = find(from, known[i].folder, known[i].name);
+        part.size -= known[i].cut;
+        if (crc(from, part) != known[i].crc)
+            fail("damaged, or from another version of the game:", known[i].name);
+    }
 
     out = fopen(new_path, "w+b");
     if (!out) fail("can't write", new_path);
@@ -503,13 +520,12 @@ int main(int argc, char **argv)
 
     go(dat, 16);
     /* The folders and the files in each stand in the order of their names. */
-    text_table(dat, base, update, english, german);
-    for (i = 0; i < MENUS; i++) {
-        sprintf(name, "E_%s.PUT", menu[i]);
-        part = find(base, "ICONS", name);
+    text_table(dat, base, update, parts[ENGLISH_TEXTS], parts[GERMAN]);
+    for (i = MENU; i < KNOWN; i++) {
+        strcpy(name, known[i].name);
         name[0] = 'D';
         begin("ICONS", name);
-        copy(base, part.at, part.size);
+        copy(base, parts[i].at, parts[i].size);
         end();
     }
     while (missions--) {
@@ -522,7 +538,7 @@ int main(int argc, char **argv)
         put(buffer, size);
         end();
     }
-    pilots(dat, base, mps);
+    pilots(dat, base, parts[PILOT_FILE]);
     directory(4);
     if (fclose(out)) {
         out = 0;

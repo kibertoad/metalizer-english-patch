@@ -35,14 +35,16 @@ python tools/check.py path/to/METALIZE
 ```
 
 It needs what the build needs, and [rust-dos](https://github.com/dividebysandwich/rust-dos) on `PATH`
-or named in `RUST_DOS`. The environment variable `METALIZER` can name the game's folder instead. The
-script builds the patch, and then checks that:
+or named in `RUST_DOS`. The environment variable `METALIZER` can name the game's folder instead.
+
+The script fails before it builds anything if the folder has no `METAL.VDF` or `METAL1.VDF`, or if
+rust-dos or Open Watcom is missing, and says which. Otherwise it builds the patch, and then checks that:
 
 - the texts fit the game: every entry that needs a translation has one, the pilots are in the game's
   order, and no biography is too long
 - `METALENG.EXE` patches a copy of the game's archives, and writes the archive that the script expects
 - `/U` takes the patch away
-- a game with a damaged text table or pilot file is refused
+- the game is refused if a text table, the pilot file or a menu picture is damaged
 
 Never commit files of the game itself.
 

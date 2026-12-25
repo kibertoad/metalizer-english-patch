@@ -34,7 +34,8 @@ texts.
 
 ## Supported releases
 
-`METALENG.EXE` compares checksums of the text tables and the pilot file before it writes anything, and
-stops at a version it doesn't know. The two-CD release (volume names `METALIZER_1` and `METALIZER_2`)
-and the "2 in 1 Pack: Metalizer and Echelon" have the same archives of texts and graphics, the newest
-from 9 April 1998.
+`METALENG.EXE` compares the checksum of everything that it reads from the game (the two text tables, the
+pilot file and the six menu pictures) before it writes anything, and stops at a file that it doesn't
+know. The archives' directories, which only locate these files, have no checksum. The two-CD release
+(volume names `METALIZER_1` and `METALIZER_2`) and the "2 in 1 Pack: Metalizer and Echelon" have the
+same archives of texts and graphics, the newest from 9 April 1998.
