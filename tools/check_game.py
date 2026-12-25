@@ -9,18 +9,21 @@ instead, and RUST_DOS the rust-dos program, which must be newer than 1.11.0.
 It puts a copy of the game, the patch in dist/ and rust-dos/rust-dos.conf
 together as the release does, starts that, and saves pictures of the main menu,
 the city and a pilot's biography to build/screens/. It fails if the game
-doesn't start or stays on one screen. Whether the texts are right is for you to
-see in the pictures.
+doesn't start or stays on one screen. Whether the pictures show the right
+screens and texts is for you to see.
 """
 import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import time
 import urllib.request
+import zlib
+from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +32,37 @@ RUST_DOS = os.environ.get("RUST_DOS") or "rust-dos"
 # The game reads the mouse's movements only. How far a movement takes the
 # pointer differs between its menus and its other screens.
 MENU, CITY = 2.35, 1.5
+# Two pictures of one screen differ too, by the mouse pointer and animations.
+# Different screens differ in more than this part of their pixels.
+SAME = 0.25
+
+
+def pixels(png):
+    """The size of a picture from rust-dos (8-bit RGBA), and its pixels."""
+    width, height, *kind = struct.unpack_from(">IIBBBBB", png, 16)
+    assert kind == [8, 6, 0, 0, 0], kind
+    at, packed = 8, b""
+    while at < len(png):
+        size, name = struct.unpack_from(">I4s", png, at)
+        if name == b"IDAT":
+            packed += png[at + 8 : at + 8 + size]
+        at += size + 12
+    data, row, out = zlib.decompress(packed), width * 4, bytearray()
+    above = bytes(row)
+    for start in range(0, height * (row + 1), row + 1):
+        how, line = data[start], bytearray(data[start + 1 : start + 1 + row])
+        for i in range(row):
+            a, b, c = (line[i - 4], above[i], above[i - 4]) if i > 3 else (0, above[i], 0)
+            nearest = min((a, b, c), key=lambda x: abs(a + b - c - x))
+            line[i] = (line[i] + (0, a, b, (a + b) // 2, nearest)[how]) & 255
+        out += line
+        above = line
+    return (width, height), [x for x, in struct.iter_unpack("4s", out)]
+
+
+def same_screen(one, other):
+    (size, a), (other_size, b) = one, other
+    return size == other_size and sum(x != y for x, y in zip(a, b)) <= SAME * len(a)
 
 
 class Machine:
@@ -108,7 +142,7 @@ def play(machine, made):
     machine.click(210, 135, CITY)  # Val Gordon
     time.sleep(3)
     pictures.append(machine.picture("3-biography.png"))
-    if len(set(pictures)) < len(pictures):
+    if any(same_screen(a, b) for a, b in combinations(map(pixels, pictures), 2)):
         sys.exit("FAILED: the game stayed on one screen, see the pictures")
 
 
@@ -142,7 +176,7 @@ def main():
             play(machine, folder / "game" / "METALIZE" / "ENGLISH.VDF")
         finally:
             machine.stop()
-    print("The game started and reached a biography. Look at the pictures.")
+    print("The game started and showed three screens. Look at the pictures to see that they are the right ones.")
 
 
 if __name__ == "__main__":

@@ -59,9 +59,9 @@ python tools/check_game.py path/to/METALIZE path/to/CD1.cue
 ```
 
 It takes about a minute, and needs a rust-dos newer than 1.11.0. `METALIZER_CD` can name the CD image
-instead. The script fails if the game doesn't start. Look at the pictures to see whether the screens and
-texts are right. Run it when you change the pilots, the interface texts, `src/metaleng.c` or
-`rust-dos/rust-dos.conf`.
+instead. The script fails if the game doesn't start or stays on one screen. Look at the pictures to see
+whether the screens and texts are right. Run it when you change the pilots, the interface texts,
+`src/metaleng.c` or `rust-dos/rust-dos.conf`.
 
 Never commit files of the game itself, or pictures of it from this check.
 
