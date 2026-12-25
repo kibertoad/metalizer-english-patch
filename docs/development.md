@@ -22,6 +22,8 @@ game: `METALENG.EXE` reads what it needs from the player's installation when it 
 - `src/metaleng.c` is the DOS program.
 - `tools/check.py` checks the patch against a copy of the game (see below).
 - `tools/check_game.py` starts the patched game, for a look at it (see below).
+- `tools/check_setup.py` installs the game from its CD with the patch (see below).
+- `tools/machine.py` runs rust-dos for these two.
 - `rust-dos` has the configuration and the folders for players who use rust-dos.
 - `tools/vdf.py` and `tools/lz.py` describe the game's archives and its text compression.
 
@@ -63,7 +65,21 @@ instead. The script fails if the game doesn't start or stays on one screen. Look
 whether the screens and texts are right. Run it when you change the pilots, the interface texts,
 `src/metaleng.c` or `rust-dos/rust-dos.conf`.
 
-Never commit files of the game itself, or pictures of it from this check.
+### The installation
+
+`tools/check_setup.py` installs the game from its CD, with the patch, as a player does:
+
+```sh
+python tools/check_setup.py path/to/METALIZE path/to/CD1.cue
+```
+
+It starts `rust-dos/rust-dos.conf` with an empty drive C:, clicks through the game's installer, and lets the
+patch and the game start. It fails if the game's files differ from the ones in `path/to/METALIZE` (the
+installer's largest size), if the sound isn't set up, or if the patch didn't run. Pictures go to
+`build/setup`. It takes about two minutes and needs what `tools/check_game.py` needs. Run it when you change
+`rust-dos/rust-dos.conf` or the steps in [rust-dos.md](rust-dos.md#the-games-installer).
+
+Never commit files of the game itself, or pictures of it from these checks.
 
 ## Releasing
 

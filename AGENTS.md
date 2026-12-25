@@ -16,6 +16,9 @@ machine, say so instead of skipping the check silently.
 After a change to the pilots, the interface texts, `src/metaleng.c` or `rust-dos/rust-dos.conf`, also run
 `python tools/check_game.py path/to/METALIZE path/to/CD1.cue` and look at the pictures that it saves.
 
+After a change to `rust-dos/rust-dos.conf` or the installer steps in `docs/rust-dos.md`, also run
+`python tools/check_setup.py path/to/METALIZE path/to/CD1.cue`, which installs the game from its CD.
+
 ## Where validation belongs
 
 - `METALENG.EXE` reads what it needs from the player's game, and validates the game, when the player
