@@ -14,13 +14,19 @@ switches it on, translates what it had left in German, and rewrites its briefing
 | Speech in combat, films | German |
 
 You need your own copy of the game. This repository has no files of it, and the patch takes the rest
-of the English version from your installation. It knows the version of the "2 in 1 Pack: Metalizer
-and Echelon", whose data is from 9 April 1998. With any other version it stops and changes nothing.
+of the English version from your installation. It works with these releases, which have the same
+archives of texts and graphics (the newest is from 9 April 1998):
+
+- the German release on two CDs (volume names `METALIZER_1` and `METALIZER_2`)
+- the "2 in 1 Pack: Metalizer and Echelon"
+
+With any other version it stops and changes nothing.
 
 ## Installing
 
-Install the game first. Copy `METALENG.EXE` and `METALENG.DAT` from [`dist`](dist) into one folder,
-and run the program in DOS or a DOS emulator with the game's folder:
+Install the game first (from CD 1 of the two), in any of the installer's three sizes. Copy
+`METALENG.EXE` and `METALENG.DAT` from [`dist`](dist) into one folder, and run the program in DOS or a
+DOS emulator with the game's folder:
 
 ```
 METALENG C:\METALIZE
@@ -46,6 +52,13 @@ E=patch -ro
 [launch]
 patch=E:\METALENG.EXE C:\METALIZE
 game=C:\METALIZE\BATTLE.EXE
+```
+
+With the two CDs, list both images, and press Ctrl+F4 to change them when the game asks for the other
+one:
+
+```ini
+D="disc/METALIZER_1.ccd" "disc/METALIZER_2.ccd" cdrom
 ```
 
 rust-dos runs each patch once. After an update of this patch, delete its line in
