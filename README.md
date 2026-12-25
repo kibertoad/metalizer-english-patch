@@ -13,16 +13,20 @@ Play Metalizer (Greenwood Entertainment, 1998), a German strategy game for DOS, 
 
 ## What you need
 
-- Your own copy of the game as CD images: the German release on two CDs, or the "2 in 1 Pack:
-  Metalizer and Echelon". The patch doesn't include the game.
-- [rust-dos](https://github.com/dividebysandwich/rust-dos), a DOS emulator that can install the game,
-  patch it and start it by itself. Until its version 1.11.1 is out, use this
-  [development build for Windows](https://pub-8865f6cbd6b9447bad92e25c574ee851.r2.dev/rust-dos-dev-build-2026-12-25-173108Z.zip).
-  Version 1.11.0 and older can't run the patch by themselves.
+- Your own copy of the game: the German release on two CDs, or the "2 in 1 Pack: Metalizer and
+  Echelon". The patch doesn't include the game.
+- A DOS emulator. We recommend [rust-dos](https://github.com/dividebysandwich/rust-dos), which can
+  install the game, patch it and start it by itself with our ready-made configuration. You can also use
+  DOSBox or one of its forks, but then you
+  [set up the emulator and run the patch yourself](#play-with-dosbox-or-another-emulator).
 
 ## Play with rust-dos (recommended)
 
-1. Extract the rust-dos zip into a new folder.
+You need the game as CD images for this.
+
+1. Download rust-dos and extract it into a new folder. Until its version 1.11.1 is out, use this
+   [development build for Windows](https://pub-8865f6cbd6b9447bad92e25c574ee851.r2.dev/rust-dos-dev-build-2026-12-25-173108Z.zip):
+   version 1.11.0 and older can't run the patch by themselves.
 2. Download `metalizer-english-rust-dos.zip` from the
    [latest release](https://github.com/kibertoad/metalizer-english-patch/releases/latest) and extract it
    into the same folder. It has the patch and a ready-made
@@ -38,11 +42,12 @@ starts the game right away.
 Have you installed the game already? Copy its `METALIZE` folder into the folder `game` before step 4,
 and the installer is skipped.
 
-## Other DOS emulators
+## Play with DOSBox or another emulator
 
-If you can't use rust-dos, the patch also runs in DOS or another emulator, such as DOSBox:
+The patch also runs in DOSBox, its forks such as DOSBox Staging and DOSBox-X, and DOS itself. This takes
+more manual work, as there is no ready-made configuration for them:
 
-1. Install the game there.
+1. Set up the emulator with a folder as drive C: and the game's CD as drive D:, and install the game.
 2. Extract `metalizer-english-patch.zip` from the
    [latest release](https://github.com/kibertoad/metalizer-english-patch/releases/latest) into the
    game's folder, the one with `BATTLE.EXE` in it.
