@@ -1,0 +1,280 @@
+# Mission briefings. "## NN" starts mission NN. The next five lines are its
+# title, the player's primary and secondary objective, and the same two for the
+# other side (at most 50 characters each). The rest is the briefing, a line for
+# each paragraph.
+## 06
+UNDER THE FLAG OF D'JELASSIA
+DESTROY ALL ENEMY METALIZERS
+NONE
+DESTROY ALL ENEMY METALIZERS
+NONE
+Well, my friends! Welcome to your first mission in the service of the Hermicity. You will find that your life is about to change a little: no more playing at war in the arena, but real work for true warriors. Fame and honor await you in the service of D'jelassia, and wealth and power with them. There are real battles to be fought, and all enemies of the Hermicity must be destroyed without pity or mercy. But we haven't come to that yet. All we ask of you for now is a routine mission: scout the terrain ahead of you toward the east, and above all practice fighting as a unit. In the arena you looked more like a flock of startled chickens than a well-oiled war machine.
+
+Good luck!
+## 07
+THE AIRFIELD
+CAPTURE THE AIRFIELD
+NONE
+DEFEND THE AIRFIELD
+DESTROY ALL ENEMY METALIZERS
+A revolt has broken out in the high-security prison on the planet Xelxis 2, where the most dangerous terrorists and criminals of D'jelassia are held!
+The prisoners have shut down the prison's security systems and killed the entire staff. They have probably got hold of the guards' Metalizers as well. According to the latest reports they are now moving toward the nearby Albios airfield, which their vanguard has already occupied, to escape from Xelxis 2. Recapture the airfield and stop these criminals from escaping, whatever the cost!
+## 08
+THE PRISON
+CAPTURE THE PRISON
+DESTROY ALL ENEMY METALIZERS
+DEFEND THE PRISON
+DESTROY ALL ENEMY METALIZERS
+Now that you have secured the airfield and prevented the criminals' escape, you still have to put down the revolt and recapture the prison. Use force if it can't be avoided. Dead criminals don't have to be locked up at the state's expense.
+The Hermicity is counting on you!
+## 09
+EMERGENCY LANDING
+CAPTURE THE FREIGHTER
+DESTROY ALL ENEMY METALIZERS
+DESTROY ALL ENEMY METALIZERS
+NONE
+Find the freighter that had to make an emergency landing on the pirate planet Bregius. We lost contact with the pilot after the landing, so we only know its approximate position. Once you have found the ship, secure its entire cargo of weapons and ammunition at once. Be on your guard: pirate Metalizers will be searching for the wreck too. Use every means you have to keep the weapons from falling into their hands!
+By the way, there are handsome rewards on the heads of these pirates.
+They could make you a wealthy man!
+## 10
+THE SEARCH
+REACH THE CLEARING IN THE WEST
+DESTROY ALL ENEMY METALIZERS
+KEEP THE PLAYER FROM REACHING THE CLEARING
+DESTROY ALL ENEMY METALIZERS
+You have found the freighter, but it is nothing more than a wrecked and plundered hulk. The pilot has been killed. But the pirates' Metalizers have left a trail through the jungle that nobody could miss. It leads west.
+It could be a trap. Even so, you must follow the trail and find the pirates' base if you want any chance of securing the freighter's stolen cargo and completing your mission.
+## 11
+THE PIRATE BASE
+CAPTURE THE PIRATE BASE
+CLEAR THE ENEMY AREA
+DEFEND THE PIRATE BASE
+DESTROY ALL ENEMY METALIZERS
+You have found the pirates' local base! Now you have to eliminate the enemy Metalizers that guard it and capture the base. The freighter's stolen cargo is most likely still in the huge warehouse. So waste no time, and secure the cargo before the pirates move it.
+Oh yes, we have no use for surviving pirates. Do everyone a favor and sweep these rats off the face of the planet!
+## 12
+A BLEAK PLANET
+DESTROY ALL ENEMY METALIZERS
+CAPTURE THE BUILDING
+DESTROY ALL ENEMY METALIZERS
+NONE
+Six months ago a base was set up on the bleak planet Taurus A, with scientists and settlers who were to colonize it. As the little planet had no atmosphere that could support life on its surface, the first prototype of an atmosphere converter was installed there to terraform it. Now it seems that the colonists have rebelled and joined forces with pirates or the B'cykers.
+Your task is to scout the terrain and eliminate all resistance. Be prepared for bad weather, heavy snowstorms in particular: the conversion of Taurus A isn't complete yet.
+## 13
+WHO IS THE ENEMY?
+CAPTURE THE BASE
+DESTROY ALL ENEMY METALIZERS
+DEFEND THE BASE
+DESTROY ALL ENEMY METALIZERS
+Thanks to the data from your scouting mission, our long-range reconnaissance has located a base that was unknown to us. Three enemy Metalizers are guarding it at the moment.
+We urgently need to know where the atmosphere converter was installed, so capture the base and find that information!
+We are very curious to learn who our opponents are. Show no mercy: a revolt against D'jelassia must be put down at all costs!
+Long live the Hermicity!
+## 14
+THE ATMOSPHERE CONVERTER
+CAPTURE THE CONVERTER WITHIN 18.00 TICS
+DESTROY ALL ENEMY METALIZERS
+DEFEND THE CONVERTER UNTIL 18.00 TICS
+DESTROY ALL ENEMY METALIZERS
+At last we know where the atmosphere converter is. It is well guarded, though, and you should expect more enemy patrols than usual. So be on your guard! You already know that the enemy is the scum of B'cykos. But you haven't heard the latest from our intelligence service: the B'cykers have sent a freighter to Taurus A, which will reach the planet in 18 tics and is to take the atmosphere converter to B'cykos. So time is short!
+Secure the atmosphere converter before the B'cykers get their greedy fingers on it! And don't you dare damage it! It is the only one of its kind, and we had to eliminate its designer for insubordination!
+So it is in your own interest to complete this mission to our full satisfaction!
+## 15
+A DIFFICULT START
+DEFEND THE LANDING SHIP UNTIL TIC 10.00
+REACH THE PLATEAU IN THE NORTHEAST
+CAPTURE THE LANDING SHIP
+DESTROY ALL ENEMY METALIZERS
+Our long-range reconnaissance shows that the asteroid PRALYX is swarming with B'cyker troops searching for the crashed satellite. So the landing itself will be a problem. Unloading the Metalizers and preparing for takeoff will take some time, and we can't leave the space transporter on the ground without protection. Until it leaves, your units must secure the landing area!
+When the transporter has left the asteroid, advance into the valley in the northeast. You will receive new orders there.
+## 16
+THROUGH ENEMY TERRITORY
+REACH THE PLATEAU IN THE NORTHWEST
+DESTROY ALL ENEMY METALIZERS
+DESTROY ALL ENEMY METALIZERS
+NONE
+The landing ship has taken off safely. Now you are on your own and can expect no help until you have found the plasma converter. Judging by the increased activity of the B'cykers, the satellite crashed to the west of your present position. So first try to reach the plateau in the northwest. By then our reconnaissance may have more precise information about the crash site. The B'cykers haven't found the satellite yet, at any rate: the place is swarming with their Metalizers.
+So be on your guard!
+## 17
+THE SEARCH FOR THE PLASMA CONVERTER
+CAPTURE THE SATELLITE
+DESTROY ALL ENEMY METALIZERS
+DEFEND THE SATELLITE
+DESTROY ALL ENEMY METALIZERS
+At last we have picked up a faint signal from the spy satellite and worked out its approximate position. It is even farther to the northwest!
+Try to find the satellite as fast as you can, and recover the plasma converter. B'cyker troops are already on their way!
+Should the recovery fail for some unfathomable reason, bear in mind that mercenaries are a dime a dozen.
+All clear? Then get going!
+## 18
+LET'S GET OUT OF HERE!
+REACH THE LANDING SHIP
+DESTROY ALL ENEMY METALIZERS
+CAPTURE THE LANDING SHIP
+DESTROY ALL ENEMY METALIZERS
+Congratulations! The plasma converter is very important to the Hermicity! You really are worth your credits!
+Unfortunately I also have some bad news: your landing ship can't land at your position, as strong B'cyker Metalizer units are on their way there.
+Escape to the west, where the landing ship will be waiting for you. Don't get drawn into unnecessary fights. The B'cykers will try to win time until more units arrive.
+I should also mention that you will be stranded here if the B'cykers reach the landing ship before you do. Our spaceships have more important things to do than wait around for mercenaries. I'm sure you understand.
+## 19
+RECONNAISSANCE WITH LT. COM. SHIRA
+REACH THE VALLEY IN THE NORTHEAST
+NONE
+DEFEND THE VALLEY IN THE NORTHEAST
+DESTROY ALL ENEMY METALIZERS
+Well, my dear VAL. From a distance, your achievements so far look quite impressive. Now I'm eager to see what is really behind them.
+And believe me, I am anything but easy to amaze. But we'll soon see what you are good for.
+Now to business: the area ahead of us has become rather unsafe lately. The reports we receive contradict each other, so I want to see the situation here for myself. I can't rely on vague talk any longer. This is a scouting and reconnaissance mission, so please spare me the macho act. Just do what I ask of you, which is simply to carry me in that tin bucket of yours, nice and calmly, to the valley in the northeast, and we'll get along splendidly. And that ought to be your main concern, or am I mistaken?
+## 20
+SHIRA GOES HUNTING
+CAPTURE THE BASE
+REACH THE NORTHERN RIVERBANK
+DEFEND THE BASE
+DESTROY ALL ENEMY METALIZERS
+Well, look at that. That wasn't bad at all. Could there be some sort of real man behind that plain farm boy face after all? Wonders never cease! I'll take a closer look at that when the time is right, a much closer look. But not now. Now that we know there are enemy Metalizers roaming around here, we have to find their base, and capture it, of course. North of our present position there is an old freight depot that smugglers used to run. I have a feeling we'll find what we're looking for there. Whether I'm right or not, we have to go that way in any case: the only ford is close by, and we need to reach the northern bank to advance any farther. Come on, kid, what are you waiting for? And don't look at me so hungrily, rewards have to be earned!
+## 21
+THE PREY IS BROUGHT DOWN
+CAPTURE THE FIELD CAMP
+DESTROY ALL ENEMY METALIZERS
+DESTROY ALL ENEMY METALIZERS
+DEFEND THE FIELD CAMP
+VAL, I have to admit that I underestimated you, and believe me, that doesn't happen often. You're a real daredevil, a real man, just my type. I think you should hurry a little on this last stage of our journey, so that there's some time left for the two of us. But work comes first, and then I'll take care of the pleasure...
+On the plateau to the east of us there is a mobile field camp, and we absolutely have to take it.
+And so that nobody disturbs us when we finally test how comfortable the field beds there are, I want you to destroy every single enemy in the area. Come on, hurry up, I can't wait much longer...
+## 22
+A BAD START
+DESTROY ALL ENEMY METALIZERS
+DEFEND THE LANDING SHIP
+CAPTURE THE LANDING SHIP
+DESTROY ALL ENEMY METALIZERS
+Comrades, we have a problem again. We're supposed to capture a weapons factory, but instead of being dropped near our target, we have to travel halfway around the world first. The reconnaissance satellite clearly shows strong enemy forces heading straight for our planned landing site. But of course the Hermicity was too inflexible, as usual, to assign us another one.
+You all know what that means: first we protect our landing ship, or we'll have a hard time getting away from here later.
+So, people, hit them hard!
+## 23
+THROUGH ENEMY TERRITORY
+REACH THE VALLEY IN THE SOUTHEAST
+NONE
+DESTROY ALL ENEMY METALIZERS
+NONE
+We're slowly getting close to our target, and about time too.
+The valley to the southeast of our present position is the ideal starting point for our attack on the factory. But I don't know how many enemies there are between us and our target area, so be careful.
+Advance slowly to the southeast, keep formation, and cover each other. I want everyone to know at all times where the others are: in front, behind and beside you. Keeping your bearings is the first rule.
+Good luck, everyone.
+## 24
+CAPTURING THE WEAPONS FACTORY
+CAPTURE THE WEAPONS FACTORY
+REACH THE DEPOT IN THE NORTHEAST OF THE FACTORY
+DEFEND THE WEAPONS FACTORY
+DESTROY ALL ENEMY METALIZERS
+We've reached our target at last. Our task is to capture the weapons factory, and you should expect strong resistance. There are several ways into the factory. If we get separated, we meet at a depot in the northeast of the factory. That one will be worth a visit in any case: they say a large stock of weapons is waiting there to be shipped.
+It's going to be very hard. Take care of yourselves!
+## 25
+SHIPPING THE LOOT
+CAPTURE THE FREIGHTER WITHIN 20.50 TICS
+NONE
+DESTROY ALL ENEMY METALIZERS
+NONE
+The raid on the factory and the depot was a great success. But it will only be perfect if we can also ship the captured weapons out quickly. Luckily there is an enemy freighter to the east of us, ready for takeoff, that was meant to carry a large load of weapons. Well, it shall have its cargo. Only we'll be the ones delivering it.
+We have to hurry. The freighter's crew certainly know about us by now and are getting ready to take off.
+Don't waste time on enemy resistance: push through to the freighter and take it!
+## 26
+A POOR ATTEMPT
+DESTROY ALL ENEMY METALIZERS
+NONE
+DESTROY ALL ENEMY METALIZERS
+NONE
+Some impertinent rebels are moving toward our spaceship's landing site. There is a lot of cover on the way there, so it won't be easy to wipe them out. We'll do it all the same. Mop the floor with them. They deserve nothing better.
+Long live the Hermicity!
+## 27
+FIRST CONTACT
+DESTROY ALL ENEMY METALIZERS
+KEEP THE ENEMY METALIZER FROM ESCAPING
+ESCAPE WITH METALIZER 1
+DESTROY ALL ENEMY METALIZERS
+We all know what this is about!
+Not honor, not money, not the glory of D'jelassia, but one of our own. Mena, our comrade in arms and our friend, has been abducted by the very people we trusted and often risked our lives for.
+It's up to us whether we ever see her alive again. Do your best to find Mena and free her. We'll probably run into the first outposts very soon. Be careful, and don't underestimate these dogs.
+Good luck!
+## 28
+THE RESCUE
+RESCUE MENA
+DESTROY ALL REMAINING ENEMY METALIZERS
+DESTROY ALL ENEMY METALIZERS
+PROTECT METALIZER 1
+Friends, we've tracked the traitors to their hole. Now it's time to give them what they deserve for what they did. They're almost certainly expecting us. Keep that in mind when you strike.
+But be careful: Mena is probably being held in their biggest Metalizer... so leave a piece of the bastard standing, or Mena may get hurt.
+## 280
+THE RESCUE
+RESCUE MENA
+DESTROY ALL REMAINING ENEMY METALIZERS
+DESTROY ALL ENEMY METALIZERS
+PROTECT METALIZER 1
+Friends, we've tracked the traitors to their hole. They have no idea that their end is so near. Now it's time to give them what they deserve for what they did. Keep that in mind when you strike.
+But be careful: Mena is probably being held in their biggest Metalizer... so leave a piece of the brute standing, or Mena may get hurt.
+## 29
+THE WAY BACK
+DESTROY ALL ENEMY METALIZERS
+ENTER THE VALLEY / REACH THE EXIT
+DESTROY ALL ENEMY METALIZERS
+DEFEND THE ENTRANCE TO THE VALLEY
+Mena is free, and back with us at last.
+Now we only have to get off this lump of rock that calls itself a planet. But don't think the way back to the transporter will be easy. Some people won't have liked the beating we gave them. So keep your eyes open and scan the area well. We still have a long way to go before we're safe.
+## 30
+TAKEOFF WITH OBSTACLES
+CAPTURE THE SPACE TRANSPORTER
+DEFEND THE SPACE TRANSPORTER FOR 5.00 TICS
+DEFEND THE SPACE TRANSPORTER
+DESTROY ALL ENEMY METALIZERS
+Friends, we've almost made it!
+Our flight to freedom is waiting on the other side of the valley. Let's give those treacherous swine from D'jelassia a farewell they won't forget, and make things really hot for them. Grab the space transporter and defend it with your lives, so that everyone can get on board. Once we reach the old tub, there'll be very little time for a lightning takeoff under enemy fire...
+For every one of us that means: full throttle, come hell or high water.
+ATTACK!
+## 31
+EVERY MAN FOR HIMSELF!
+REACH THE EXIT WITH ALL ACTIVE METALIZERS
+NONE
+DESTROY ALL ENEMY METALIZERS
+NONE
+People, we're in serious trouble.
+Our transporter has found only one place where it can drop us, and it stinks to high heaven. We'll be set down on a plateau as narrow as a towel, with high mountains all around it: a perfect trap.
+I have a feeling that half an army of Metalizers is waiting for us out there. But we're used to that by now.
+We'll do it the old way: every man for himself, and somebody will look after us all!
+## 32
+FACE TO FACE
+DESTROY ALL ENEMY METALIZERS
+DESTROY KULKOS
+DESTROY ALL ENEMY METALIZERS
+NONE
+By all that I hold sacred, which isn't very much: I never thought we'd get out of that death trap in one piece.
+Did you see that treacherous swine standing in the northeast? I suppose he wanted to sit back and watch his people blast us to dust. But it hasn't come to that yet.
+We've bled, but we're not finished. Kulkos can't be far away. Now we're going to get him.
+And woe betide anyone who stands between us!
+## 33
+THE POWER OF FATE
+DESTROY KULKOS
+NONE
+DESTROY THE PLAYER
+NONE
+The words of the Council...
+You, Val, as the accuser, and you, Lt. Com. Fres, as the accused, may now fight your duel in the Place of Justice.
+The fight is to the death. By this highest of judgments the defeated shall be found guilty, and nobody may ever again accuse the victor of lying in this matter.
+May the power of fate bring the truth to light.
+## 34
+A NASTY SURPRISE
+CAPTURE THE HEADQUARTERS
+DESTROY ALL ENEMY METALIZERS
+DEFEND THE HEADQUARTERS
+DESTROY ALL ENEMY METALIZERS
+What on earth has become of our home?
+Kendo, of all people, has seized power on Tress with the help of the D'jelassians and dug himself in at his headquarters in the swamps.
+His hideout is in a small valley in the southwest. There are only a few ways into the area, and they are sure to be well guarded. Chase that power-hungry little toad back into the pond it crawled out of, and free Tress from the slimy sight of him.
+## 35
+THE LAST BATTLE
+DESTROY ALL ENEMY METALIZERS
+NONE
+DESTROY ALL ENEMY METALIZERS
+NONE
+It was only to be expected that this cowardly little rat of a stand-in ruler would crawl away and hide.
+I'm getting tired of this. All I want is to live in peace in my homeland and be left alone.
+But one thing I know for sure: there will be no peace under D'jelassian rule. Least of all while that blowfly Kendo keeps opening his big mouth. So it's time to shut it for him, once and for all.
+Let's drive this rabble off Tress for good.
+On to the last battle!

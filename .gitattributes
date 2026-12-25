@@ -1,0 +1,6 @@
+*.txt text eol=lf
+*.py text eol=lf
+*.c text eol=lf
+*.EXE binary
+*.DAT binary
+*.BAT text eol=crlf

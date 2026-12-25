@@ -1,0 +1,201 @@
+# Interface text: NUMBER|TEXT, the entry's number in the game's text table.
+# Entries that aren't listed keep the English text that is on the game's disc.
+# Spaces at the start of an entry are taken from the German one. "~" is 30
+# spaces, which the game uses to put a second text beside the first.
+1|Start clock
+2|Stop clock
+3|Zoom map out
+4|Zoom map in
+5|Eject
+11|Run forward
+12|Walk forward
+17|Stand Metalizer up
+18|Walk backward
+32|Auto-cannon ammo
+33|Machine Gun ammo
+34|Long-Range Missile ammo
+35|Short-Range Missile ammo
+102|Cost
+103|Credits
+113|km/h
+119|Small Laser - damaged -
+120|Medium Laser - damaged -
+121|Large Laser - damaged -
+122|Particle Projector Cannon - damaged -
+123|Long-Range Missile 5 - damaged -
+124|Long-Range Missile 10 - damaged -
+125|Long-Range Missile 15 - damaged -
+126|Long-Range Missile 20 - damaged -
+127|Short-Range Missile 2 - damaged -
+128|Short-Range Missile 4 - damaged -
+129|Short-Range Missile 6 - damaged -
+130|Auto-cannon - damaged -
+131|Machine Gun - damaged -
+132|Auto-cannon ammo - damaged -
+133|Machine Gun ammo - damaged -
+134|LRM ammo - damaged -
+135|SRM ammo - damaged -
+136|Plasma Stabilizer - damaged -
+137|Sensor Booster MK1 - damaged -
+138|Sensor Booster MK2 - damaged -
+179|AC ammo
+180|MG ammo
+181|LRM ammo
+182|SRM ammo
+257|Auto-cannon
+261|Machine Gun
+265|AC ammo
+269|MG ammo
+273|LRM ammo
+277|SRM ammo
+423|Go and earn yourself
+424|a pile of credits first!
+435|No credits,
+436|no repairs!
+437|You don't have
+438|enough credits!
+443|Morale
+453|Walking backward
+455|Weapons~   Reload
+457|Wait until
+471|Auto-cannon ammo
+472|Machine Gun ammo
+473|Long-Range Missile ammo
+474|Short-Range Missile ammo
+475|Weapons           Ammo   Chance    Reload
+477|Cancel weapon selection
+488|Discard new reminder settings
+491|Waiting for targeting computer
+505|Show next pilots
+515|Severance pay
+516|Bonus
+548|Cancel
+583|Train
+584|Rest
+585|Reserve pilot
+586|Improve control
+587|Improve gunnery
+588|Improve survival skills
+589|Improve repair skills
+597|Arena fight registration
+600|The Brusian Empire
+601|Miles, the man from the hangar
+602|Loxx, a Tressian!
+603|The Hermicity calls
+604|The truth about XELXIS 2
+605|A new arms shipment
+606|The end of TAURUS A
+607|A dirty business
+608|Never trust a woman...
+609|2 new Metalizer models
+610|A bargain at Miles's?
+611|Kulkos, a spy!
+612|The secret videotape
+613|The abduction
+614|Danger for TRESS!
+621|Kulkos's threat
+632|New Metalizer models
+728|The Four Horsemen
+737|Leave registration office
+739|Register for arena fights
+741|Place a bet
+745|Quarters
+747|Today's fights
+748|Odds
+799|Auto-cannon ammo
+800|Machine Gun ammo
+801|Long-Range Missile ammo
+802|Short-Range Missile ammo
+806|Small Laser - damaged -
+807|Medium Laser - damaged -
+808|Large Laser - damaged -
+809|Particle Projector Cannon - damaged -
+810|Long-Range Missile 5 - damaged -
+811|Long-Range Missile 10 - damaged -
+812|Long-Range Missile 15 - damaged -
+813|Long-Range Missile 20 - damaged -
+814|Short-Range Missile 2 - damaged -
+815|Short-Range Missile 4 - damaged -
+816|Short-Range Missile 6 - damaged -
+817|Auto-cannon - damaged -
+818|Machine Gun - damaged -
+819|Auto-cannon ammo - damaged -
+820|Machine Gun ammo - damaged -
+821|Long-Range Missile ammo - damaged -
+822|Short-Range Missile ammo - damaged -
+823|Plasma Stabilizer - damaged -
+824|Sensor Booster MK1 - damaged -
+825|Sensor Booster MK2 - damaged -
+849|Moving to destination
+850|Running to destination
+858|Reactor is shut down
+859|Map centering off
+860|Map centering on
+861|Center map
+862|Show hex grid
+863|Hex grid on
+864|Hex grid off
+866|Hide paths for automatic movement
+867|Show paths for automatic movement
+868|Audible confirmation
+869|Audible confirmation off
+870|Audible confirmation on
+873|Do you have
+874|something
+875|better to do?
+879|Credits earned
+881|Bonus
+902|Standing up
+927|*NOT ACHIEVED*
+933|Atmosphere converter
+934|Airfield
+935|Freighter
+936|Prison
+937|Headquarters
+938|Cathedral
+939|Kulkos's Metalizer
+940|Landing ship
+941|Abandoned building
+942|Pirate base
+943|Spaceport
+944|Space transporter
+945|Ruin
+946|Satellite with plasma converter
+947|Base
+948|Base
+949|Base
+950|Mobile field camp
+951|Weapons factory
+952|BUILDING 29
+953|BUILDING 30
+954|BUILDING 31
+955|BUILDING 32
+956|BUILDING 33
+957|BUILDING 34
+958|BUILDING 35
+959|BUILDING 36
+960|BUILDING 37
+961|BUILDING 38
+962|BUILDING 39
+969|Searching for games
+971|Network Game
+996|and press any key.
+1003|Metalizer immobilized
+1004|Ejection
+1005|seat armed.
+1006|Eject now?
+1007|Leave registration computer
+1010|Marked
+1011|parts:
+1012|buy them?
+1018|sell them?
+1020|Metalizer CD-ROM
+1021|into your drive!
+1022|You don't have
+1023|this part in
+1024|your depot.
+1028|Mission Control
+1029|Leave status
+1030|Switch to centering mode 1
+1031|Switch to centering mode 2
+1032|Centering mode

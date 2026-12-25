@@ -1,0 +1,10 @@
+# Never commit files of the game itself.
+*.VDF
+*.MPS
+*.MMT
+*.GER
+*.obj
+*.OBJ
+*.err
+__pycache__/
+/build/
