@@ -64,7 +64,7 @@ jobs:
           zip ../metalizer-english-patch.zip METALENG.EXE METALENG.DAT LICENSE.TXT
           cd ..
           cp -r rust-dos package
-          cp -r dist package/patch
+          cp dist/* package/patch/
           cd package
           zip -r ../metalizer-english-rust-dos.zip .
 

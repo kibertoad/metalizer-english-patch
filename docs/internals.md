@@ -32,6 +32,22 @@ The unused English briefings are older than the game's last update. They give ou
 missions 14, 25 and 30, and wrong directions for 23 and 32. The new ones follow the updated German
 texts.
 
+## The installer
+
+The installer, `INSTALL.EXE`, reads its texts from `INSTALL.CFG`, whose bytes have their highest bit
+turned round, and its pictures from `D_INST.VDF`. Both have German and English entries, but the program
+always takes the German ones (`D_`), and the English pictures aren't on the disc. It takes all files from
+the current folder, so a changed copy of them is enough, and the CD stays as it is.
+
+`METALENG D:\METALIZE C:\METSETUP /I` makes that folder: a copy of the installer's files without the
+films, with English texts in the German entries of `INSTALL.CFG`, and with the pictures of QUIT and BACK
+and the last page in `D_INST.VDF`. It checks the checksums of these two files first. `METALENG
+C:\METSETUP /C` deletes the folder, and refuses one that `/I` didn't make. `rust-dos/patch/SETUP.BAT`
+runs both around the installer, and falls back to the German installer when `/I` fails.
+
+The installer copies the two files into the game's folder, where its sound setup uses them. So that is
+English too. The game's folder of an installation that was made in German keeps its German sound setup.
+
 ## Supported releases
 
 `METALENG.EXE` compares the checksum of everything that it reads from the game (the two text tables, the

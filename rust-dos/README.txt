@@ -7,8 +7,8 @@ Metalizer in English, with rust-dos
    line of rust-dos.conf.
    If you have an installed game already, copy its METALIZE folder into the
    folder "game".
-3. Start rust-dos. It runs the game's installer (in German), then the patch,
-   and then the game in English.
+3. Start rust-dos. It runs the game's installer, then the patch, and then the
+   game, all in English.
 
 What to press in the installer, and what to do if something goes wrong:
 https://github.com/kibertoad/metalizer-english-patch/blob/main/docs/rust-dos.md

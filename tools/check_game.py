@@ -79,7 +79,8 @@ def main():
         folder = Path(folder)
         skip = shutil.ignore_patterns("ENGLISH.VDF", "RDPATCH.TXT")
         shutil.copytree(source, folder / "game" / "METALIZE", ignore=skip)
-        shutil.copytree(ROOT / "dist", folder / "patch")
+        shutil.copytree(ROOT / "rust-dos" / "patch", folder / "patch")
+        shutil.copytree(ROOT / "dist", folder / "patch", dirs_exist_ok=True)
         config = (ROOT / "rust-dos" / "rust-dos.conf").read_text("ascii")
         assert config.count('"disc/*.cue"') == 1
         config = config.replace('"disc/*.cue"', f'"{Path(disc).resolve().as_posix()}"')

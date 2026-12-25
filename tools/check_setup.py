@@ -35,6 +35,14 @@ def install(machine, game):
         machine.click(x, y, SETUP)
         time.sleep(wait)
 
+    # The installer in English writes this file into its folder as it starts.
+    started = game.parent / "METSETUP" / "VDFSI.DMP"
+    for _ in range(60):
+        time.sleep(1)
+        if started.exists():
+            break
+    else:
+        sys.exit("FAILED: the installer in English didn't start")
     time.sleep(8)
     machine.picture("1-sound.png")
     click(485, 341, 6)  # Sound Blaster pro / 16 / AWE
@@ -58,7 +66,7 @@ def install(machine, game):
         size = now
     time.sleep(4)
     machine.picture("5-readme.png")
-    click(290, 456, 4)  # VERLASSEN
+    click(290, 456, 4)  # QUIT
     for _ in range(20):
         time.sleep(1)
         if (game / "ENGLISH.VDF").exists():
@@ -88,7 +96,8 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT / "build") as folder:
         folder = Path(folder)
         (folder / "game").mkdir()
-        shutil.copytree(ROOT / "dist", folder / "patch")
+        shutil.copytree(ROOT / "rust-dos" / "patch", folder / "patch")
+        shutil.copytree(ROOT / "dist", folder / "patch", dirs_exist_ok=True)
         config = (ROOT / "rust-dos" / "rust-dos.conf").read_text("ascii")
         assert config.count('"disc/*.cue"') == 1
         config = config.replace('"disc/*.cue"', f'"{Path(disc).resolve().as_posix()}"')
@@ -108,6 +117,8 @@ def main():
             sys.exit("FAILED: the sound isn't set up")
         if not (game / "ENGLISH.VDF").is_file():
             sys.exit("FAILED: the patch didn't run after the installer")
+        if (folder / "game" / "METSETUP").exists():
+            sys.exit("FAILED: the copy of the installer is still there")
     print("The installer, the patch and the game ran. Look at the pictures.")
 
 
