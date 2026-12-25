@@ -2,7 +2,8 @@
 
 ## Changing the texts
 
-The texts are in [`text`](../text): `interface.txt`, `briefings.txt` and `pilots.txt`. The start of
+The texts are in [`text`](../text): `interface.txt`, `briefings.txt`, `pilots.txt` and
+`installer.txt`. The start of
 each file describes its format. The biography screen doesn't show double quotes.
 
 ## Building
@@ -19,6 +20,7 @@ This writes `METALENG.EXE` and `METALENG.DAT` to `dist`, which isn't committed. 
 game: `METALENG.EXE` reads what it needs from the player's installation when it runs.
 
 - `tools/build.py` packs the texts into `METALENG.DAT`.
+- `tools/buttons.py` draws the two buttons of the installer that the disc has in German only.
 - `src/metaleng.c` is the DOS program.
 - `tools/check.py` checks the patch against a copy of the game (see below).
 - `tools/check_game.py` starts the patched game, for a look at it (see below).
@@ -49,6 +51,12 @@ rust-dos or Open Watcom is missing, and says which. Otherwise it builds the patc
 - `METALENG.EXE` patches a copy of the game's archives, and writes the archive that the script expects
 - `/U` takes the patch away
 - the game is refused if a text table, the pilot file or a menu picture is damaged
+- `/I` makes the expected copy of the installer, and refuses damaged files and a folder that is there
+  already
+- `/C` deletes that copy, and only a folder that `/I` made
+
+The last two need the installer's files as they are on the CD. An installation that was made in English has
+changed ones, so the script says that it skips these checks. Use one that was made with the German installer.
 
 ### In the game
 
@@ -73,12 +81,12 @@ whether the screens and texts are right. Run it when you change the pilots, the 
 python tools/check_setup.py path/to/METALIZE path/to/CD1.cue
 ```
 
-It starts `rust-dos/rust-dos.conf` with an empty drive C:, clicks through the game's installer, and lets the
+It starts `rust-dos/rust-dos.conf` with an empty drive C:, clicks through the English installer, and lets the
 patch and the game start. It fails if the game's files differ from the ones in `path/to/METALIZE` (the
 installer's largest size), if the sound isn't set up, or if the patch didn't run. It saves pictures to
 `build/setup`. Look at the last one to see that the game started. It takes about two minutes and needs what
-`tools/check_game.py` needs. Run it when you change `rust-dos/rust-dos.conf` or the steps in
-[rust-dos.md](rust-dos.md#the-games-installer).
+`tools/check_game.py` needs. Run it when you change `rust-dos`, `text/installer.txt`, `tools/buttons.py`,
+`src/metaleng.c` or the steps in [rust-dos.md](rust-dos.md#the-games-installer).
 
 Never commit files of the game itself, or pictures of it from these checks.
 

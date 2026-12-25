@@ -2,6 +2,8 @@
  *
  *     METALENG [folder]      writes ENGLISH.VDF into the game's folder
  *     METALENG [folder] /U   deletes it again
+ *     METALENG CD FOLDER /I  prepares the game's installer in English
+ *     METALENG FOLDER /C     deletes what /I made
  *
  * The game opens every *.VDF in its folder, and takes a file from the archive
  * with the newest date. So the patch only adds an archive, and the game's own
@@ -14,6 +16,7 @@
  * 16-bit DOS, large model, Open Watcom. See tools/build.py for METALENG.DAT.
  */
 #include <direct.h>
+#include <dos.h>
 #include <io.h>
 #include <malloc.h>
 #include <stdio.h>
@@ -66,11 +69,17 @@ static const struct {
     {"ICONS", "E_SPG.PUT", 0x0CAD60CAUL, 0},
 };
 #define KNOWN (sizeof known / sizeof *known)
+/* The installer's archive, D_INST.VDF, and its texts, INSTALL.CFG. They are the
+ * same on all known discs. */
+#define ARCHIVE_CRC 0xF7167009UL
+#define SETUP_CRC 0x9E9D906DUL
+#define SETUP_SIZE 7742U
 enum { GERMAN, ENGLISH_TEXTS, PILOT_FILE, MENU = 4 };
 #define MENUS (KNOWN - MENU)
 
 static File files[64];
 static int count;
+static const char *undone = "The game was not changed.", *target = "ENGLISH.VDF";
 static char out_path[160], new_path[160], old_path[160];
 static FILE *out;
 static u8 buffer[8192];
@@ -78,7 +87,7 @@ static u32 crc_table[256];
 
 static void fail(const char *what, const char *name)
 {
-    printf("\nMETALENG: %s %s\nThe game was not changed.\n", what, name);
+    printf("\nMETALENG: %s %s\n%s\n", what, name, undone);
     if (out) {
         fclose(out);
         remove(new_path);
@@ -93,7 +102,10 @@ static void get(FILE *f, void *to, u16 size)
 
 static void put(const void *from, u16 size)
 {
-    if (fwrite(from, 1, size, out) != size) fail("can't write", "ENGLISH.VDF. Is the disk full?");
+    if (fwrite(from, 1, size, out) != size) {
+        printf("\nIs the disk full?");
+        fail("can't write", target);
+    }
 }
 
 static void go(FILE *f, u32 at)
@@ -446,31 +458,268 @@ static void directory(int folders)
     }
 }
 
+/* A file in the setup folder, which shows that this program made the folder. */
+#define MARK "METALENG.TMP"
+
+/* Opens a file of the setup folder for writing. */
+static void create(const char *folder, const char *name)
+{
+    static char shown[160];
+    sprintf(new_path, "%s%s", folder, name);
+    strcpy(shown, new_path);
+    target = shown;
+    out = fopen(new_path, "w+b");
+    if (!out) fail("can't write", new_path);
+}
+
+static void finish(void)
+{
+    FILE *f = out;
+    out = 0;
+    if (fclose(f)) {
+        remove(new_path);
+        fail("can't write", new_path);
+    }
+}
+
+/* Copies the files that match, except the films, which the installer leaves
+ * on the CD. The copies aren't write-protected, as the files on a CD are. */
+static int copy_files(const char *from, const char *pattern, const char *to)
+{
+    static char path[160];
+    struct find_t found;
+    int n = 0;
+    unsigned more;
+    sprintf(path, "%s%s", from, pattern);
+    for (more = _dos_findfirst(path, _A_NORMAL | _A_RDONLY | _A_ARCH, &found); !more; more = _dos_findnext(&found)) {
+        FILE *f;
+        if (!memcmp(found.name, "METALV", 6)) continue;
+        sprintf(path, "%s%s", from, found.name);
+        f = fopen(path, "rb");
+        if (!f) fail("can't open", path);
+        create(to, found.name);
+        copy(f, 0, found.size);
+        finish();
+        fclose(f);
+        n++;
+    }
+    return n;
+}
+
+/* INSTALL.CFG with the texts of METALENG.DAT. The file is lines of text, all
+ * of whose bytes but the line ends have their highest bit turned round. */
+static void texts_of_installer(FILE *dat, const char *from, const char *to)
+{
+    static char path[160], section[32], line[256], wanted[32], key[32], text[128];
+    static u8 disc[SETUP_SIZE];
+    Part whole;
+    FILE *f;
+    u32 list = ftell(dat);
+    u16 i, at = 0, n, left, used = 0;
+    u8 size;
+
+    sprintf(path, "%sINSTALL.CFG", from);
+    f = fopen(path, "rb");
+    if (!f) fail("can't open", path);
+    whole.at = 0;
+    whole.size = filelength(fileno(f));
+    if (whole.size != SETUP_SIZE || crc(f, whole) != SETUP_CRC)
+        fail("damaged, or from another version of the game:", "INSTALL.CFG");
+    go(f, 0);
+    get(f, disc, SETUP_SIZE);
+    fclose(f);
+
+    create(to, "INSTALL.CFG");
+    get(dat, &left, 2);
+    list += 2;
+    while (at < SETUP_SIZE) {
+        for (n = 0; at < SETUP_SIZE && disc[at] != '\n'; at++) {
+            if (disc[at] != '\r' && n < sizeof line - 1) line[n++] = disc[at] ^ 0x80;
+        }
+        at++;
+        line[n] = 0;
+        if (line[0] == '[') {
+            strncpy(section, line + 1, sizeof section - 1);
+            if (strchr(section, ']')) *strchr(section, ']') = 0;
+        } else if (!memcmp(line, "D_", 2)) {
+            go(dat, list);
+            for (i = 0; i < left; i++) {
+                get(dat, wanted, sizeof wanted);
+                get(dat, key, sizeof key);
+                get(dat, &size, 1);
+                if (size >= sizeof text) fail("METALENG.DAT", "is damaged");
+                get(dat, text, size);
+                text[size] = 0;
+                n = strlen(key);
+                if (!strcmp(wanted, section) && !memcmp(line, key, n) && line[n] == '=') {
+                    strcpy(line + n + 1, text);
+                    used++;
+                    break;
+                }
+            }
+        }
+        n = strlen(line);
+        for (i = 0; i < n; i++) line[i] ^= 0x80;
+        put(line, n);
+        put("\r\n", 2);
+    }
+    if (used != left) fail("METALENG.DAT", "doesn't fit the installer");
+    finish();
+}
+
+/* Puts the English pictures and the last page into the copy of D_INST.VDF, the
+ * only archive that the installer opens: after its end, and their places into
+ * its directory. */
+static void installer_files(FILE *dat, const char *to)
+{
+    static char path[160], name[13];
+    Part whole;
+    Entry e;
+    u16 n, size, i;
+    u32 root, number, at;
+
+    sprintf(path, "%sD_INST.VDF", to);
+    target = path;
+    out = fopen(path, "r+b");
+    if (!out) fail("can't open", path);
+    strcpy(new_path, path);
+    whole.at = 0;
+    whole.size = filelength(fileno(out));
+    if (crc(out, whole) != ARCHIVE_CRC) fail("damaged, or from another version of the game:", "D_INST.VDF");
+    get(dat, &n, 2);
+    for (i = 0; i < n; i++) {
+        get(dat, name, 12);
+        get(dat, &size, 2);
+        if (size > sizeof buffer) fail("METALENG.DAT", "is damaged");
+        go(out, 0x11E);
+        get(out, &root, 4);
+        go(out, root);
+        get(out, &e, sizeof e);
+        for (number = e.at;; number++) {
+            go(out, root + number * sizeof e);
+            get(out, &e, sizeof e);
+            if (!memcmp(e.name, name, 12)) break;
+            if (e.size & LAST) fail("the installer lacks", name);
+        }
+        fseek(out, 0, SEEK_END);
+        at = ftell(out);
+        get(dat, buffer, size);
+        put(buffer, size);
+        e.at = at;
+        e.size = size | e.size & LAST;
+        go(out, root + number * sizeof e);
+        put(&e, sizeof e);
+    }
+    finish();
+}
+
+/* A folder in which the installer from the CD runs in English. The installer
+ * takes everything from the current folder, and a CD can't be changed: so the
+ * folder gets a copy of its files, and the English ones go into that. */
+static void prepare(FILE *dat, const char *from, const char *to, u32 pictures, u32 texts)
+{
+    static char path[160], other[160];
+
+    undone = "Nothing was installed.";
+    sprintf(path, "%sMETAL1.VDF", from);
+    if (access(path, 0)) fail("this isn't the game's folder on the CD:", from);
+    strcpy(path, to);
+    path[strlen(path) - 1] = 0;
+    if (mkdir(path)) {
+        sprintf(other, "%s" MARK, to);
+        if (access(other, 0)) fail("can't make the folder, or it is there already:", path);
+    }
+    /* First of all the file by which clean() knows the folder. */
+    create(to, MARK);
+    finish();
+    puts("Preparing the installer in English...");
+    copy_files(from, "*.*", to);
+    sprintf(path, "%sUPDATE\\", from);
+    sprintf(other, "%sUPDATE", to);
+    mkdir(other);
+    strcat(other, "\\");
+    copy_files(path, "*.*", other);
+
+    go(dat, texts);
+    texts_of_installer(dat, from, to);
+
+    go(dat, pictures);
+    installer_files(dat, to);
+}
+
+/* Deletes a folder's files, and MARK only after all others: without it, clean()
+ * and prepare() would refuse what is left. */
+static void delete_files(const char *folder)
+{
+    static char path[160];
+    struct find_t found;
+    sprintf(path, "%s*.*", folder);
+    while (!_dos_findfirst(path, _A_NORMAL | _A_RDONLY | _A_ARCH, &found)) {
+        char name[160];
+        int last = !strcmp(found.name, MARK) && _dos_findnext(&found);
+        sprintf(name, "%s%s", folder, last ? MARK : found.name);
+        if (remove(name) || last) return;
+    }
+}
+
+/* Deletes the folder of prepare(), which is known by the file MARK. */
+static int clean(char *folder)
+{
+    static char path[160];
+    sprintf(path, "%s" MARK, folder);
+    if (!folder[0] || access(path, 0)) {
+        printf("%s isn't a folder that /I made.\n", folder);
+        return 1;
+    }
+    sprintf(path, "%sUPDATE\\", folder);
+    delete_files(path);
+    path[strlen(path) - 1] = 0;
+    rmdir(path);
+    delete_files(folder);
+    folder[strlen(folder) - 1] = 0;
+    if (rmdir(folder)) {
+        printf("Can't delete all of %s.\n", folder);
+        return 1;
+    }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
-    static char folder[130], path[160], magic[10];
+    static char folder[130], second[130], path[160], magic[10];
     FILE *dat, *base, *update;
     static Part parts[KNOWN];
     Part part;
     u32 c, sum;
     u16 missions, size;
-    int i, k, had, undo = 0;
+    int i, k, had, undo = 0, setup = 0, cleaning = 0;
+    u32 pictures, texts;
     char name[13], *slash;
 
     puts("METALENG: English patch for Metalizer (Greenwood, 1998)");
     for (i = 1; i < argc; i++) {
         if (!stricmp(argv[i], "/U")) undo = 1;
-        else if (argv[i][0] == '/' || folder[0] || strlen(argv[i]) > 120) {
-            puts("METALENG [folder of the game] [/U]\n"
-                 "Without a folder, the current one is used. /U takes the patch away.");
-            return 1;
-        } else strcpy(folder, argv[i]);
+        else if (!stricmp(argv[i], "/I")) setup = 1;
+        else if (!stricmp(argv[i], "/C")) cleaning = 1;
+        else if (argv[i][0] == '/' || second[0] || strlen(argv[i]) > 120) goto usage;
+        else strcpy(folder[0] ? second : folder, argv[i]);
     }
+    if (setup != (second[0] != 0) || undo + setup + cleaning > 1 || cleaning && !folder[0]) {
+    usage:
+        puts("METALENG [folder of the game] [/U]\n"
+             "Without a folder, the current one is used. /U takes the patch away.\n"
+             "METALENG D:\\METALIZE C:\\METSETUP /I\n"
+             "prepares the installer of the CD in drive D: in English, in C:\\METSETUP.\n"
+             "METALENG C:\\METSETUP /C deletes that folder.");
+        return 1;
+    }
+    if (second[0] && second[strlen(second) - 1] != '\\') strcat(second, "\\");
     if (folder[0] && !strchr("\\/:", folder[strlen(folder) - 1])) strcat(folder, "\\");
     sprintf(out_path, "%sENGLISH.VDF", folder);
     sprintf(new_path, "%sENGLISH.TMP", folder);
     sprintf(old_path, "%sENGLISH.OLD", folder);
 
+    if (cleaning) return clean(folder);
     if (undo) {
         if (remove(out_path)) {
             printf(access(out_path, 0) ? "There is no %s to delete.\n"
@@ -491,14 +740,21 @@ int main(int argc, char **argv)
     dat = fopen(path, "rb");
     if (!dat) fail("can't open", path);
     get(dat, magic, 10);
-    if (memcmp(magic, "METALENG3", 10)) fail("isn't the right file:", path);
+    if (memcmp(magic, "METALENG4", 10)) fail("isn't the right file:", path);
     get(dat, &sum, 4);
     part.at = 14;
     part.size = filelength(fileno(dat)) - 14;
     if (crc(dat, part) != sum) fail(path, "is damaged");
     go(dat, 14);
     get(dat, &missions, 2);
+    get(dat, &pictures, 4);
+    get(dat, &texts, 4);
     if (missions > 50) fail("METALENG.DAT", "is damaged");
+    if (setup) {
+        prepare(dat, folder, second, pictures, texts);
+        puts("Done: the installer is English.");
+        return 0;
+    }
 
     update = archive(folder, "METAL.VDF");
     base = archive(folder, "METAL1.VDF");
@@ -518,7 +774,7 @@ int main(int argc, char **argv)
     memset(buffer, 0, sizeof buffer);
     put(buffer, 0x122 + sizeof(Entry) * (4 + 1 + MENUS + missions + 1));
 
-    go(dat, 16);
+    go(dat, 24);
     /* The folders and the files in each stand in the order of their names. */
     text_table(dat, base, update, parts[ENGLISH_TEXTS], parts[GERMAN]);
     for (i = MENU; i < KNOWN; i++) {

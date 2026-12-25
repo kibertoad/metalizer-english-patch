@@ -9,7 +9,8 @@ Play Metalizer (Greenwood Entertainment, 1998), a German strategy game for DOS, 
 | Menus, interface, combat messages | English |
 | Mission briefings and objectives | English |
 | Pilot biographies | English |
-| Speech in combat, films | Still German |
+| Installer and sound setup (with rust-dos) | English |
+| Speech in combat and in the installer, films | Still German |
 
 ## What you need
 
@@ -33,8 +34,8 @@ You need the game as CD images for this.
    [configuration](rust-dos/rust-dos.conf), so there is nothing to set up.
 3. Copy your CD image into the folder `disc`: the `.cue` file and its `.bin`, or those of both CDs. For
    other images, see [here](docs/rust-dos.md#cd-images).
-4. Start `rust-dos.exe`. The game's installer starts by itself. It is in German, and
-   [these are the buttons to press](docs/rust-dos.md#the-games-installer).
+4. Start `rust-dos.exe`. The game's installer starts by itself after some seconds, in English.
+   [These are the buttons to press](docs/rust-dos.md#the-games-installer).
 
 When the installer ends, the patch runs and the game starts in English. From then on, `rust-dos.exe`
 starts the game right away.

@@ -1,0 +1,47 @@
+# The game's installer: SECTION|KEY|TEXT, for lines of INSTALL.CFG on the disc.
+# The installer always takes the German lines, whose keys start with D_, so the
+# English texts go there. After "@" is the place on the screen: across, down.
+# "~" is a space at the end of a text.
+MENU1|D_Tbar|Select a drive:@400,90
+MENU1|D_Scan|Checking the drives...@340,200
+MENU1|D_disable|not available
+MENU2|D_ActionText|Please enter the folder for the game...@150,350
+COPYBAR|D_SystemText|Total:~
+COPYBAR|D_SubSystemText|File:~
+COPYBAR|D_ActionText|Installing METALIZER...
+SOUNDSETUP|D_QuitBtn|D_MIT14.PUT@60,440
+SOUNDSETUP|D_Sounddetail|Sound card settings:
+SOUNDSETUP|D_NIRQ|New IRQ:
+SOUNDSETUP|D_NDMA|New DMA:
+SOUNDSETUP|D_NPORT|New PORT:
+SOUNDSETUP|D_NoIDP|No settings needed!
+SOUNDSETUP|D_soundcard|Selected sound card:
+NOS|D_CardName|No music / effects
+SB3|D_CardName|Sound Blaster 2.0 / compatible
+GLOBAL|D_Err240|Can't set the graphics mode. Please load a VESA driver.
+GLOBAL|D_Err241|The installation program must be started from a CD.
+MIN|D_Name|Minimum installation
+STD|D_Name|Standard installation
+EXTRA|D_Name|Extended installation
+UNINSTALL|D_HeadLine|METALIZER Uninstaller
+UNINSTALL|D_Msg0|Do you really want to delete METALIZER?
+UNINSTALL|D_Msg1|METALIZER was uninstalled successfully!
+UNINSTALL|D_Msg2|Not all parts of METALIZER could be deleted!
+PIF|D_Title1|METALIZER Uninstaller
+LINKS|D_LinkName1|Greenwood\Metalizer\Uninstall METALIZER
+LINKS|D_LinkName2|Greenwood\METALIZER\Sound card settings
+LINKS|D_LinkName3|Greenwood\METALIZER\Notes on the program
+# The page at the end. "README|" starts each of its lines.
+README|METALIZER
+README|=========
+README|
+README|Metalizer was installed successfully.
+README|
+README|Last-minute changes are in the file HINWEIS.TXT (in German), which you find in the game's folder.
+README|Under Windows 95 you can also reach it from the start menu.
+README|
+README|Click QUIT to leave the installer.
+README|
+README|
+README|(c) 1998 GREENWOOD ENTERTAINMENT
+README|(c) 1998 Nitro Software

@@ -11,6 +11,7 @@ import zlib
 from pathlib import Path
 
 import lz
+from buttons import button
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRIES = 1044  # in the updated German text table (METAL.VDF)
@@ -84,10 +85,29 @@ def pilots():
     return out
 
 
+def installer():
+    """The files of the installer, and the texts in its INSTALL.CFG."""
+    texts, page = [], []
+    for line in (ROOT / "text" / "installer.txt").read_text("utf-8").splitlines():
+        if line.startswith("README|"):
+            page.append(line.split("|", 1)[1])
+        elif line and not line.startswith("#"):
+            section, key, text = line.split("|", 2)
+            assert key.startswith("D_") and max(len(section), len(key)) < 32 and len(text) < 128, line
+            # INSTALL.CFG uses this character for a space at the end of a text.
+            texts.append((section, key, text.encode("ascii").replace(b"~", b"\xfc")))
+    files = {
+        "D_MIT08.PUT": button("BACK"),
+        "D_MIT14.PUT": button("QUIT"),
+        "D_README.TXT": "\r\n".join(page + [""]).encode("ascii"),
+    }
+    return files, texts
+
+
 def main():
     texts, missions, bios = interface(), briefings(), pilots()
 
-    dat = struct.pack("<HB", len(missions), len(LABELS))
+    dat = struct.pack("<B", len(LABELS))
     for pair in LABELS.items():
         for label in pair:
             assert len(label) < 32, label
@@ -95,13 +115,24 @@ def main():
     dat += struct.pack("<H", len(texts))
     for i, text in sorted(texts.items()):
         dat += struct.pack("<HB", i, len(text)) + text
+    files, setup = installer()
     for name, data in sorted(missions.items()):
         dat += name.encode().ljust(12) + struct.pack("<H", len(data)) + data
     dat += struct.pack("<H", len(bios))
     for _, text in bios:
         data = lz.compress(text)
         dat += struct.pack("<H", len(data)) + data
-    dat = b"METALENG3\0" + struct.pack("<I", zlib.crc32(dat)) + dat
+    # Where the installer's files and texts start, after the 24 bytes before all this.
+    pictures = 24 + len(dat)
+    dat += struct.pack("<H", len(files))
+    for name, data in sorted(files.items()):
+        dat += name.encode().ljust(12) + struct.pack("<H", len(data)) + data
+    setup_at = 24 + len(dat)
+    dat += struct.pack("<H", len(setup))
+    for section, key, text in setup:
+        dat += section.encode().ljust(32, b"\0") + key.encode().ljust(32, b"\0") + struct.pack("<B", len(text)) + text
+    dat = struct.pack("<HII", len(missions), pictures, setup_at) + dat
+    dat = b"METALENG4\0" + struct.pack("<I", zlib.crc32(dat)) + dat
     (ROOT / "dist").mkdir(exist_ok=True)
     (ROOT / "dist" / "METALENG.DAT").write_bytes(dat)
     print(f"METALENG.DAT: {len(texts)} entries, {len(missions)} briefings, {len(bios)} biographies, {len(dat)} bytes")
