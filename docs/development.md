@@ -20,19 +20,29 @@ game: `METALENG.EXE` reads what it needs from the player's installation when it 
 
 - `tools/build.py` packs the texts into `METALENG.DAT`.
 - `src/metaleng.c` is the DOS program.
+- `tools/check.py` checks the patch against a copy of the game (see below).
 - `tools/vdf.py` and `tools/lz.py` describe the game's archives and its text compression.
 
-## Checking a build
+## Checking the patch
 
-With an installed game, the build also checks the texts against it (such as the order of the pilots and
-the length of their biographies) and makes the archive that the DOS program should write:
+`METALENG.EXE` checks the player's game when it runs. The build and the release workflow never read the
+game.
+
+As extra safety, check every change of the patch against your own installed copy before you commit it:
 
 ```sh
-sh build.sh path/to/METALIZE
+python tools/check.py path/to/METALIZE
 ```
 
-Run `METALENG.EXE` on a copy of the game, and compare its `ENGLISH.VDF` with `build/ENGLISH.VDF`. The
-two must be identical. Do this before a release, as the workflow has no game to check with.
+It needs what the build needs, and [rust-dos](https://github.com/dividebysandwich/rust-dos) on `PATH`
+or named in `RUST_DOS`. The environment variable `METALIZER` can name the game's folder instead. The
+script builds the patch, and then checks that:
+
+- the texts fit the game: every entry that needs a translation has one, the pilots are in the game's
+  order, and no biography is too long
+- `METALENG.EXE` patches a copy of the game's archives, and writes the archive that the script expects
+- `/U` takes the patch away
+- a game with a damaged text table or pilot file is refused
 
 Never commit files of the game itself.
 
