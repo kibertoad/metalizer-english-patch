@@ -2,6 +2,7 @@
 # Entries that aren't listed keep the English text that is on the game's disc.
 # Spaces at the start of an entry are taken from the German one. "~" is 30
 # spaces, which the game uses to put a second text beside the first.
+# The larger fonts have no apostrophe, so the build refuses one here.
 1|Start clock
 2|Stop clock
 3|Zoom map out
@@ -17,6 +18,7 @@
 35|Short-Range Missile ammo
 102|Cost
 103|Credits
+107|You cannot
 113|km/h
 119|Small Laser - damaged -
 120|Medium Laser - damaged -
@@ -48,11 +50,12 @@
 269|MG ammo
 273|LRM ammo
 277|SRM ammo
+417|There is not enough
 423|Go and earn yourself
 424|a pile of credits first!
 435|No credits,
 436|no repairs!
-437|You don't have
+437|You do not have
 438|enough credits!
 443|Morale
 453|Walking backward
@@ -88,19 +91,19 @@
 607|A dirty business
 608|Never trust a woman...
 609|2 new Metalizer models
-610|A bargain at Miles's?
+610|A bargain from Miles?
 611|Kulkos, a spy!
 612|The secret videotape
 613|The abduction
 614|Danger for TRESS!
-621|Kulkos's threat
+621|Kulkos makes threats
 632|New Metalizer models
 728|The Four Horsemen
 737|Leave registration office
 739|Register for arena fights
 741|Place a bet
 745|Quarters
-747|Today's fights
+747|Fights today
 748|Odds
 799|Auto-cannon ammo
 800|Machine Gun ammo
@@ -153,7 +156,7 @@
 936|Prison
 937|Headquarters
 938|Cathedral
-939|Kulkos's Metalizer
+939|Metalizer of Kulkos
 940|Landing ship
 941|Abandoned building
 942|Pirate base
@@ -191,7 +194,7 @@
 1018|sell them?
 1020|Metalizer CD-ROM
 1021|into your drive!
-1022|You don't have
+1022|You do not have
 1023|this part in
 1024|your depot.
 1028|Mission Control

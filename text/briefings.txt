@@ -35,7 +35,7 @@ DESTROY ALL ENEMY METALIZERS
 NONE
 Find the freighter that had to make an emergency landing on the pirate planet Bregius. We lost contact with the pilot after the landing, so we only know its approximate position. Once you have found the ship, secure its entire cargo of weapons and ammunition at once. Be on your guard: pirate Metalizers will be searching for the wreck too. Use every means you have to keep the weapons from falling into their hands!
 By the way, there are handsome rewards on the heads of these pirates.
-They could make you a wealthy man!
+So they could be a target that pays.
 ## 10
 THE SEARCH
 REACH THE CLEARING IN THE WEST
@@ -114,7 +114,7 @@ DESTROY ALL ENEMY METALIZERS
 Congratulations! The plasma converter is very important to the Hermicity! You really are worth your credits!
 Unfortunately I also have some bad news: your landing ship can't land at your position, as strong B'cyker Metalizer units are on their way there.
 Escape to the west, where the landing ship will be waiting for you. Don't get drawn into unnecessary fights. The B'cykers will try to win time until more units arrive.
-I should also mention that you will be stranded here if the B'cykers reach the landing ship before you do. Our spaceships have more important things to do than wait around for mercenaries. I'm sure you understand.
+I should also mention that you will be stranded here if the B'cykers reach the landing ship before you do. Our space fleet has more important tasks to perform. I'm sure you understand.
 ## 19
 RECONNAISSANCE WITH LT. COM. SHIRA
 REACH THE VALLEY IN THE NORTHEAST
@@ -186,7 +186,7 @@ Some impertinent rebels are moving toward our spaceship's landing site. There is
 Long live the Hermicity!
 ## 27
 FIRST CONTACT
-DESTROY ALL ENEMY METALIZERS
+DESTROY THREE ENEMY METALIZERS
 KEEP THE ENEMY METALIZER FROM ESCAPING
 ESCAPE WITH METALIZER 1
 DESTROY ALL ENEMY METALIZERS

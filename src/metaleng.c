@@ -47,7 +47,7 @@ static const char *const menu[] = {"CAMP", "LOAD", "MPG", "QUIT", "SOUND", "SPG"
 
 static File files[64];
 static int count;
-static char out_path[160], new_path[160];
+static char out_path[160], new_path[160], old_path[160];
 static FILE *out;
 static u8 buffer[8192];
 static u32 crc_table[256];
@@ -321,9 +321,9 @@ int main(int argc, char **argv)
     static char folder[130], path[160], magic[10];
     FILE *dat, *base, *update;
     Part german, english, mps, part;
-    u32 want[3], c;
+    u32 want[3], c, sum;
     u16 missions, size;
-    int i, k, undo = 0;
+    int i, k, had, undo = 0;
     char name[13], *slash;
 
     puts("METALENG: English patch for Metalizer (Greenwood, 1998)");
@@ -338,10 +338,12 @@ int main(int argc, char **argv)
     if (folder[0] && !strchr("\\/:", folder[strlen(folder) - 1])) strcat(folder, "\\");
     sprintf(out_path, "%sENGLISH.VDF", folder);
     sprintf(new_path, "%sENGLISH.TMP", folder);
+    sprintf(old_path, "%sENGLISH.OLD", folder);
 
     if (undo) {
         if (remove(out_path)) {
-            printf("There is no %s to delete.\n", out_path);
+            printf(access(out_path, 0) ? "There is no %s to delete.\n"
+                                       : "Can't delete %s. Is it write-protected?\n", out_path);
             return 1;
         }
         puts("The game is German again.");
@@ -358,7 +360,12 @@ int main(int argc, char **argv)
     dat = fopen(path, "rb");
     if (!dat) fail("can't open", path);
     get(dat, magic, 10);
-    if (memcmp(magic, "METALENG1", 10)) fail("isn't the right file:", path);
+    if (memcmp(magic, "METALENG2", 10)) fail("isn't the right file:", path);
+    get(dat, &sum, 4);
+    part.at = 14;
+    part.size = filelength(fileno(dat)) - 14;
+    if (crc(dat, part) != sum) fail(path, "is damaged");
+    go(dat, 14);
     get(dat, want, sizeof want);
 
     update = archive(folder, "METAL.VDF");
@@ -423,8 +430,15 @@ int main(int argc, char **argv)
     fclose(base);
     fclose(update);
     fclose(dat);
-    remove(out_path);
-    if (rename(new_path, out_path)) fail("can't rename", new_path);
+    /* An earlier ENGLISH.VDF is kept until the new one has its name. */
+    remove(old_path);
+    had = !rename(out_path, old_path);
+    if (rename(new_path, out_path)) {
+        if (had) rename(old_path, out_path);
+        remove(new_path);
+        fail("can't replace", out_path);
+    }
+    remove(old_path);
     puts("Done: the game is English now. Voices and films stay German.");
     return 0;
 }

@@ -132,10 +132,13 @@ def main():
     mps = base["WARRIOR", "E_PILOT.MPS"]
 
     texts, missions, bios = interface(table(german, ENTRIES)), briefings(), pilots(mps)
+    final = [texts.get(i, x) for i, x in enumerate(table(english, ENGLISH))] + [texts.get(i, b"") for i in range(ENGLISH, ENTRIES)]
+    quoted = [i for i, x in enumerate(final) if b"'" in x and x != table(german, ENTRIES)[i]]
+    assert not quoted, ("the larger fonts have no apostrophe", quoted)
     left = [i for i in range(ENGLISH, 1033) if table(german, ENTRIES)[i].strip() and i not in texts]
     assert not left, left
 
-    dat = b"METALENG1\0" + struct.pack("<3I", *(zlib.crc32(x) for x in (german, english, mps)))
+    dat = struct.pack("<3I", *(zlib.crc32(x) for x in (german, english, mps)))
     dat += struct.pack("<H", len(texts))
     for i, text in sorted(texts.items()):
         dat += struct.pack("<HB", i, len(text)) + text
@@ -145,6 +148,7 @@ def main():
     dat += struct.pack("<H", len(bios))
     for before, data in bios:
         dat += struct.pack("<IH", before, len(data)) + data
+    dat = b"METALENG2\0" + struct.pack("<I", zlib.crc32(dat)) + dat
     (ROOT / "dist").mkdir(exist_ok=True)
     (ROOT / "dist" / "METALENG.DAT").write_bytes(dat)
     print(f"METALENG.DAT: {len(texts)} entries, {len(missions)} briefings, {len(bios)} biographies, {len(dat)} bytes")
