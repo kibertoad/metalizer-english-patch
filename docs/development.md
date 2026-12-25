@@ -75,9 +75,10 @@ python tools/check_setup.py path/to/METALIZE path/to/CD1.cue
 
 It starts `rust-dos/rust-dos.conf` with an empty drive C:, clicks through the game's installer, and lets the
 patch and the game start. It fails if the game's files differ from the ones in `path/to/METALIZE` (the
-installer's largest size), if the sound isn't set up, or if the patch didn't run. Pictures go to
-`build/setup`. It takes about two minutes and needs what `tools/check_game.py` needs. Run it when you change
-`rust-dos/rust-dos.conf` or the steps in [rust-dos.md](rust-dos.md#the-games-installer).
+installer's largest size), if the sound isn't set up, or if the patch didn't run. It saves pictures to
+`build/setup`. Look at the last one to see that the game started. It takes about two minutes and needs what
+`tools/check_game.py` needs. Run it when you change `rust-dos/rust-dos.conf` or the steps in
+[rust-dos.md](rust-dos.md#the-games-installer).
 
 Never commit files of the game itself, or pictures of it from these checks.
 

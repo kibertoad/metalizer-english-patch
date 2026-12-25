@@ -49,13 +49,19 @@ def install(machine, game):
     click(500, 139, 7)  # C:
     machine.picture("4-folder.png")
     machine.key("enter")
-    size = 0
+    # BATTLE.EXE is there early, and the installer can pause between files. So
+    # it is done when all files are there and nothing has grown for 6 seconds.
+    size = same = 0
     for _ in range(60):
         time.sleep(2)
-        now = sum(x.stat().st_size for x in game.glob("*")) if game.exists() else 0
-        if now and now == size and (game / "BATTLE.EXE").exists():
-            break
+        now = sum((game / x).stat().st_size for x in FILES if (game / x).is_file())
+        same = same + 1 if now == size else 0
         size = now
+        if same == 3 and all((game / x).is_file() for x in FILES):
+            break
+    else:
+        machine.picture("5-readme.png")
+        sys.exit(f"FAILED: the installer didn't finish in 2 minutes. See the pictures in {SCREENS}")
     time.sleep(4)
     machine.picture("5-readme.png")
     click(290, 456, 4)  # VERLASSEN
@@ -108,7 +114,7 @@ def main():
             sys.exit("FAILED: the sound isn't set up")
         if not (game / "ENGLISH.VDF").is_file():
             sys.exit("FAILED: the patch didn't run after the installer")
-    print("The installer, the patch and the game ran. Look at the pictures.")
+    print("The installer and the patch ran. Look at the pictures to see that the game started.")
 
 
 if __name__ == "__main__":

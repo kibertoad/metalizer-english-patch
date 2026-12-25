@@ -17,7 +17,8 @@ After a change to the pilots, the interface texts, `src/metaleng.c` or `rust-dos
 `python tools/check_game.py path/to/METALIZE path/to/CD1.cue` and look at the pictures that it saves.
 
 After a change to `rust-dos/rust-dos.conf` or the installer steps in `docs/rust-dos.md`, also run
-`python tools/check_setup.py path/to/METALIZE path/to/CD1.cue`, which installs the game from its CD.
+`python tools/check_setup.py path/to/METALIZE path/to/CD1.cue`, which installs the game from its CD, and
+look at the pictures that it saves: only they show whether the game started.
 
 ## Where validation belongs
 
